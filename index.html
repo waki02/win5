@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>WIN5予想共有</title>
+<style>
+:root{
+--bg:#f4f6f1; --card:#ffffff; --ink:#17211a; --sub:#5b6a5f; --line:#dde4da;
+--green:#1d7a3a; --green-d:#145c2b; --green-soft:#e3f2e6; --gold:#b8860b;
+--sel-bg:#e7f5ea; --sel-line:#1d7a3a; --warn:#b3261e; --bar-bg:rgba(255,255,255,.96);
+--shadow:0 1px 3px rgba(20,40,25,.10);
+}
+/* 初期表示はライト固定。ボタンでダークに手動切り替え */
+html[data-theme="light"]{
+color-scheme:light;
+--bg:#f4f6f1; --card:#ffffff; --ink:#17211a; --sub:#5b6a5f; --line:#dde4da;
+--green:#1d7a3a; --green-d:#145c2b; --green-soft:#e3f2e6; --gold:#b8860b;
+--sel-bg:#e7f5ea; --sel-line:#1d7a3a; --warn:#b3261e; --bar-bg:rgba(255,255,255,.96);
+--shadow:0 1px 3px rgba(20,40,25,.10);
+}
+html[data-theme="dark"]{
+color-scheme:dark;
+--bg:#10150f; --card:#1a211a; --ink:#eef3ec; --sub:#a7b5a8; --line:#2c362c;
+--green:#3fae5f; --green-d:#2e8a49; --green-soft:#1e3324; --gold:#e0aa3e;
+--sel-bg:#1e3a26; --sel-line:#3fae5f; --warn:#ff8a80; --bar-bg:rgba(22,28,22,.96);
+--shadow:0 1px 3px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0; background:var(--bg); color:var(--ink);
+font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+line-height:1.5;
+padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+
+header.hero{
+background:linear-gradient(160deg,#145c2b 0%,#1d7a3a 62%,#2e8a49 100%);
+color:#fff; padding:22px 0 18px; margin-bottom:14px;
+}
+html[data-theme="light"] header.hero{background:linear-gradient(160deg,#145c2b 0%,#1d7a3a 62%,#2e8a49 100%)}
+html[data-theme="dark"] header.hero{background:linear-gradient(160deg,#0d3d1d 0%,#145c2b 62%,#1d6a34 100%)}
+.theme-btn{cursor:pointer;font:inherit;min-height:40px;color:#fff}
+.theme-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hero .date{font-size:.85rem;letter-spacing:.08em;opacity:.9}
+.hero h1{margin:2px 0 4px;font-size:1.65rem;line-height:1.25;font-weight:800}
+.hero p{margin:0;font-size:.92rem;opacity:.95}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{
+display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);
+border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;
+font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.pill.urgent{background:#fff;color:#b3261e;border-color:#fff}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px;margin-bottom:14px}
+.name-row{display:flex;align-items:center;gap:10px}
+.name-row label{font-weight:700;white-space:nowrap}
+.name-row input{
+flex:1;min-width:0;min-height:44px;font-size:1rem;padding:8px 12px;
+border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);
+}
+.name-row input:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
+.hint{font-size:.82rem;color:var(--sub);margin:8px 2px 0}
+
+.modebar .mode-title{font-weight:800;margin:0 0 2px}
+.modebar .mode-desc{font-size:.82rem;color:var(--sub);margin:0 0 10px}
+.segmented{
+display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--bg);
+border:1px solid var(--line);border-radius:12px;padding:4px;
+}
+.race-tabs{margin:10px 12px 4px}
+.segmented button{
+min-height:48px;border:0;border-radius:9px;background:transparent;color:var(--sub);
+font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;padding:6px 2px;line-height:1.3;
+}
+.segmented button small{display:block;font-size:.7rem;font-weight:600;opacity:.85}
+.segmented button[aria-pressed="true"]{background:var(--green);color:#fff}
+.segmented button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+section.race{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+section.race.missing{border-color:var(--warn);box-shadow:0 0 0 1.5px var(--warn)}
+.race-head{padding:12px 14px 10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.win-badge{
+flex:none;background:var(--green);color:#fff;font-weight:800;border-radius:8px;
+padding:4px 8px;font-size:.8rem;line-height:1.2;text-align:center;margin-top:2px;
+}
+.race-head h2{margin:0;font-size:1.08rem;line-height:1.35}
+.race-head .sub{font-size:.82rem;color:var(--sub);margin-top:1px}
+.race-head .count{margin-left:auto;flex:none;text-align:right;font-size:.82rem;color:var(--sub);font-weight:700;white-space:nowrap;padding-top:4px}
+.race-head .count b{color:var(--green);font-size:1.05rem}
+.race-head a{color:var(--green);font-size:.78rem;font-weight:700;text-decoration:none;display:inline-block;padding:6px 0 2px}
+.race-head a:hover{text-decoration:underline}
+
+.horse{
+display:flex;align-items:center;gap:11px;padding:9px 14px;min-height:56px;
+border-bottom:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.horse:last-child{border-bottom:0}
+.horse:has(input:checked){background:var(--sel-bg);box-shadow:inset 3px 0 0 var(--sel-line)}
+.horse:focus-within{outline:2px solid var(--gold);outline-offset:-2px}
+.num{
+flex:none;width:34px;height:34px;border-radius:7px;display:grid;place-items:center;
+font-weight:800;font-size:1.02rem;border:1.5px solid rgba(0,0,0,.28);
+font-variant-numeric:tabular-nums;
+}
+.f1{background:#fff;color:#222}.f2{background:#222;color:#fff}.f3{background:#d32f2f;color:#fff}
+.f4{background:#1565c0;color:#fff}.f5{background:#f9d616;color:#222}.f6{background:#2e7d32;color:#fff}
+.f7{background:#ef7d1a;color:#fff}.f8{background:#f48fb1;color:#4a1030}
+.h-info{flex:1;min-width:0}
+.h-name{font-weight:700;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+.h-sub{font-size:.8rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.h-sub .pop{font-weight:800;color:var(--ink)}
+.h-sub .pop.top{color:var(--gold)}
+.check{flex:none;display:grid;place-items:center;width:44px;height:44px}
+.check input{
+-webkit-appearance:none;appearance:none;width:32px;height:32px;margin:0;cursor:pointer;
+border:2px solid var(--line);border-radius:9px;background:var(--card);
+display:grid;place-items:center;
+}
+.check input:checked{background:var(--green);border-color:var(--green)}
+.check input:checked::after{content:"\2713";color:#fff;font-size:1.15rem;font-weight:900;line-height:1}
+.check input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hidden-horse{display:none}
+.filter-note{padding:9px 14px;font-size:.82rem;color:var(--sub);background:var(--bg);border-top:1px solid var(--line)}
+.filter-note .hidden-sel{color:var(--green);font-weight:800}
+
+.summary h2{margin:0 0 8px;font-size:1.05rem}
+.summary ul{margin:0;padding:0;list-style:none}
+.summary li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:.94rem}
+.summary li:last-child{border-bottom:0}
+.summary .rlabel{font-weight:800;color:var(--green);margin-right:6px;white-space:nowrap}
+.summary .none{color:var(--warn);font-weight:700}
+.total-line{margin-top:10px;font-size:1rem}
+.total-line b{font-size:1.3rem;color:var(--green);font-variant-numeric:tabular-nums}
+.clear-btn{
+margin-top:10px;min-height:44px;padding:8px 16px;border-radius:10px;cursor:pointer;
+border:1.5px solid var(--line);background:transparent;color:var(--sub);font:inherit;font-weight:700;
+}
+.src{font-size:.8rem;color:var(--sub);margin:4px 2px 0}
+.src a{color:var(--green)}
+
+.bottombar{
+position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bar-bg);
+border-top:1px solid var(--line);backdrop-filter:blur(8px);
+padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+}
+.bottombar .inner{max-width:760px;margin:0 auto}
+.warn-msg{display:none;color:var(--warn);font-weight:700;font-size:.88rem;margin:0 0 8px;text-align:center}
+.warn-msg.show{display:block}
+.actions{display:flex;align-items:center;gap:10px}
+.points{flex:none;line-height:1.2}
+.points b{font-size:1.25rem;color:var(--green);font-variant-numeric:tabular-nums}
+.points span{display:block;font-size:.74rem;color:var(--sub);font-weight:700}
+.line-btn{
+flex:1;min-height:52px;display:grid;place-items:center;border-radius:12px;
+background:#06c755;color:#fff;font-weight:800;font-size:1.05rem;text-decoration:none;
+box-shadow:0 2px 6px rgba(6,199,85,.35);text-align:center;padding:6px 8px;
+}
+.line-btn:active{transform:translateY(1px)}
+.copy-btn{
+flex:none;min-height:52px;padding:6px 14px;border-radius:12px;cursor:pointer;
+border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;
+}
+.toast{
+position:fixed;left:50%;bottom:calc(132px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);
+padding:10px 18px;border-radius:999px;font-weight:700;font-size:.92rem;opacity:0;
+pointer-events:none;transition:opacity .2s,transform .2s;z-index:40;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.maintabs{grid-template-columns:repeat(2,1fr);margin-bottom:14px}
+.maintabs button{min-height:52px;font-size:1.05rem}
+.g-horse{padding:11px 14px;border-bottom:1px solid var(--line)}
+.g-horse:last-child{border-bottom:0}
+.g-horse.is-honmei{background:#fdf3e0;box-shadow:inset 3px 0 0 var(--gold)}
+.g-horse.is-ana{background:var(--sel-bg);box-shadow:inset 3px 0 0 var(--sel-line)}
+html[data-theme="light"] .g-horse.is-honmei{background:#fdf3e0}
+html[data-theme="dark"] .g-horse.is-honmei{background:#3a2f14}
+.g-top{display:flex;align-items:center;gap:11px}
+.g-data{margin:9px 0 0 45px;font-size:.82rem;color:var(--sub);display:grid;gap:3px;font-variant-numeric:tabular-nums}
+.g-data b{color:var(--ink)}
+.ranks{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0 45px}
+.rank{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 9px 3px 4px;font-size:.78rem;font-weight:700;color:var(--sub);background:var(--bg)}
+.rank i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:.85rem}
+/* 適正ランク: S金/A緑/B青/Cは経験ありで苦手=くすんだ赤茶、未はデータなし=破線の無彩色で低評価と区別 */
+.rank .rS{background:#b8860b}.rank .rA{background:#1d7a3a}.rank .rB{background:#2f6fb2}.rank .rC{background:#a15c48}
+.rank .rNone{background:transparent;color:var(--sub);border:1.5px dashed var(--sub);font-size:.72rem}
+/* 騎手・当日調子ランク（大きめバッジで一目で） */
+.jockey-rank{display:flex;align-items:center;gap:10px;margin:10px 0 0 45px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.j-badge{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:1.25rem;line-height:1}
+.j-badge.rS{background:#b8860b}.j-badge.rA{background:#1d7a3a}.j-badge.rB{background:#2f6fb2}.j-badge.rC{background:#a15c48}
+.j-badge.rNone{background:transparent;color:var(--sub);border:2px dashed var(--line);font-size:1.1rem}
+.j-main{min-width:0;line-height:1.35}
+.j-main b{font-size:.95rem}
+.j-main small{display:block;font-size:.8rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.pick-row{display:flex;gap:8px;margin:10px 0 2px 45px}
+.pick-btn{flex:1;min-height:44px;border-radius:10px;cursor:pointer;font:inherit;font-weight:800;border:1.5px solid var(--line);background:var(--card);color:var(--sub)}
+.pick-btn[aria-pressed="true"].honmei{background:var(--gold);border-color:var(--gold);color:#fff}
+.pick-btn[aria-pressed="true"].ana{background:var(--green);border-color:var(--green);color:#fff}
+.pick-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:480px){.g-data,.ranks,.pick-row,.jockey-rank{margin-left:0}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+@media print{.bottombar,.modebar,.maintabs,.pick-row,.race-tabs,.filter-note,.clear-btn,.toast{display:none}body{padding-bottom:0}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="wrap">
+<div class="date">2026年12月13日（日）</div>
+<h1>WIN5・重賞 予想チェック</h1>
+<p>「WIN5」タブと「重賞」タブがあります。チェックを入れて、最後にLINEで送ってください。</p>
+<div class="meta">
+<span class="pill" id="deadlinePill">発売締切 14:40</span>
+<span class="pill">単勝人気・オッズは本日13:10頃時点</span>
+<button type="button" class="pill theme-btn" id="themeBtn" aria-pressed="false" aria-label="ダークモードに切り替える">ライト表示中・ダークにする</button>
+</div>
+</div>
+</header>
+
+<main class="wrap">
+<div class="panel">
+<div class="name-row">
+<label for="myname">なまえ</label>
+<input id="myname" type="text" placeholder="例：たろう" autocomplete="name" maxlength="30">
+</div>
+<p class="hint">名前を入れると、送るメッセージの最初に入ります（入れなくても送れます）。</p>
+</div>
+
+<div class="segmented maintabs" role="group" aria-label="WIN5と重賞の切り替え">
+<button type="button" data-main="win5" aria-pressed="true">WIN5<small>5レース・何頭でも</small></button>
+<button type="button" data-main="graded" aria-pressed="false">重賞<small>本命と穴の2頭ずつ</small></button>
+</div>
+
+<div id="win5View">
+<div class="panel modebar">
+<p class="mode-title">表示の切り替え</p>
+<p class="mode-desc">各レースのタブで「全頭／3番人気以内／7番人気以内／8番人気〜」をレースごとに切り替えられます。下のボタンで全レース一括切り替えもできます。タブを切り替えても、入れたチェックは消えません。</p>
+<div class="segmented" role="group" aria-label="全レース一括表示切り替え">
+<button type="button" data-bulk="all" aria-pressed="false">全頭<small>すべて</small></button>
+<button type="button" data-bulk="top3" aria-pressed="false">3番人気<small>以内</small></button>
+<button type="button" data-bulk="top7" aria-pressed="true">7番人気<small>以内</small></button>
+<button type="button" data-bulk="rest" aria-pressed="false">8番人気〜<small>残り全部</small></button>
+</div>
+</div>
+
+<div id="races"></div>
+
+<div class="panel summary" id="summaryPanel">
+<h2>選択まとめ</h2>
+<ul id="summaryList"></ul>
+<p class="total-line" id="totalLine"></p>
+<button type="button" class="clear-btn" id="clearBtn">チェックを全部はずす</button>
+<p class="src">出走馬・人気・単勝オッズはJRA公式出馬表（2026/12/13 13:10〜13:12時点）。オッズは締切まで変動します。各レース名の下のリンクから公式ページを確認できます。</p>
+</div>
+</div>
+
+<div id="gradedView" hidden>
+<div class="panel modebar">
+<p class="mode-title">重賞メインレース（本命◎と穴☆を1頭ずつ）</p>
+<p class="mode-desc">今日の重賞2レースです。各レースで「本命」と「穴」を1頭ずつ、合計2頭だけ選べます（もう一度押すと外れます）。データは各メイン発走前のものです：騎手は当日のその競馬場1〜10Rの騎乗・着順、馬は発走前までの会場別（芝／ダート）・同距離・当日の馬場状態での成績です。中山ダートは稍重、阪神芝は良でした。</p>
+<p class="mode-desc">適正ランク（距離／場所／馬場）は成績から自動判定しています。1着=3点・2着=2点・3着=1点の平均が、S＝0.60以上（2戦以上）、A＝0.35以上、B＝0.15以上、C＝それ未満です。サンプルが0戦（未経験）の場合は低評価にはせず「未」と判定します。場所はその会場の同じ芝／ダートでの成績で判定しています。</p>
+<p class="mode-desc"><b>騎手・当日調子ランク</b>は、その競馬場の当日1〜10Rの成績で判定しています（1着=3点・2着=2点・3着=1点の得点率）。S＝絶好調（2勝以上、または3回以上騎乗で得点率0.35以上）、A＝好調（1勝以上、または得点率0.20以上）、B＝まずまず（得点率0.08以上）、C＝苦戦中（それ未満）、－＝その競馬場では当日未騎乗です。</p>
+</div>
+<div id="gradedRaces"></div>
+<div class="panel summary">
+<h2>重賞 選択まとめ</h2>
+<ul id="gradedSummaryList"></ul>
+<button type="button" class="clear-btn" id="gradedClearBtn">本命・穴を全部はずす</button>
+<p class="src">騎手の当日成績は当日1〜10Rの結果、馬の過去成績は発走前までの競走成績（netkeiba）から集計しています。人気・オッズはWIN5タブと同じ13:10頃時点です。</p>
+</div>
+</div>
+</main>
+
+<div class="bottombar">
+<div class="inner">
+<p class="warn-msg" id="warnMsg" role="alert"></p>
+<div class="actions">
+<div class="points"><b id="pointsNum">0点</b><span id="pointsYen">0円（1点100円）</span></div>
+<a class="line-btn" id="lineBtn" href="#" target="_blank" rel="noopener">LINEで予想を送る</a>
+<button type="button" class="copy-btn" id="copyBtn">コピー</button>
+</div>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var RACES = [
+{ win:"WIN1", venue:"中山10R", name:"師走ステークス（L）", time:"14:45発走", course:"ダート1800m", heads:16,
+url:"https://jra.jp/JRADB/accessD.html?CNAME=pw01dde0106202605041020261213/04",
+horses:[
+[1,"メリークリスマス","三浦皇成",6.8,3],[2,"チュウワクリスエス","原田和真",33.9,11],
+[3,"シャルクハフト","原優介",32.0,9],[4,"ピカピカサンダー","荻野極",19.8,6],
+[5,"ピュアキアン","吉田豊",67.7,15],[6,"スナークラファエロ","木幡巧也",39.6,13],
+[7,"リビアングラス","M.デムーロ",33.0,10],[8,"ワイドブリザード","戸崎圭太",12.8,5],
+[9,"ヘニーガイスト","T.マーカンド",2.6,1],[10,"ロードプレジール","高杉吏麒",24.3,7],
+[11,"トリリオンボーイ","吉田隼人",27.9,8],[12,"レディーフランシス","大野拓弥",9.1,4],
+[13,"サムシャイン","横山和生",4.3,2],[14,"ヒルノハンブルク","A.プーシャン",39.3,12],
+[15,"オーケーバーディー","横山琉人",40.8,14],[16,"ダイシンピスケス","江田照男",101.5,16]
+]},
+{ win:"WIN2", venue:"阪神10R", name:"灘ステークス", time:"15:01発走", course:"ダート2000m", heads:12,
+url:"https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde0109202605041020261213/6F",
+horses:[
+[1,"スピードリッチ","佐々木大輔",24.4,8],[2,"ハギノコラソン","坂井瑠星",45.5,11],
+[3,"インジケーター","松若風馬",46.0,12],[4,"ダンツシタン","松山弘平",7.8,5],
+[5,"システマソラー","川田将雅",4.6,3],[6,"レヴァンテシチー","吉村誠之助",15.5,6],
+[7,"サンライズオスカー","藤懸貴志",7.7,4],[8,"ニヒトツーゼーア","R.キング",16.1,7],
+[9,"ペンナヴェローチェ","C.ルメール",3.7,1],[10,"ボクマダネムイヨ","西村淳也",4.1,2],
+[11,"アークドール","浜中俊",36.3,10],[12,"ポルポラジール","田山旺佑",32.3,9]
+]},
+{ win:"WIN3", venue:"中京11R", name:"知立ステークス", time:"15:11発走", course:"芝1200m", heads:11,
+url:"https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde0107202604041120261213/5F",
+horses:[
+[1,"ルミノメテオール","石神深道",23.1,9],[2,"トールキン","亀田温心",33.8,11],
+[3,"メイショウピース","丸山元気",9.7,6],[4,"コスモアディラート","国分優作",20.0,7],
+[5,"カウンターセブン","河原田菜々",6.3,5],[6,"エイムフォーエース","酒井学",27.1,10],
+[7,"クロナ","長岡禎仁",21.6,8],[8,"ノクナレア","荻野琢真",4.3,1],
+[9,"メルトユアハート","松本大輝",4.5,2],[10,"エイプリルインパリ","小崎綾也",6.0,3],
+[11,"ヴェサリウス","菊沢一樹",6.0,3]
+]},
+{ win:"WIN4", venue:"中山11R", name:"カペラステークス（GIII）", time:"15:20発走", course:"ダート1200m", heads:16,
+url:"https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde0106202605041120261213/46",
+horses:[
+[1,"ナムラフランク","原優介",81.6,15],[2,"サンライズアムール","古川吉洋",25.8,9],
+[3,"ドラゴンウェルズ","戸崎圭太",2.9,1],[4,"クラスペディア","川又賢治",47.4,13],
+[5,"ガビーズシスター","吉田隼人",20.0,7],[6,"ジョーローリット","菅原明良",32.9,10],
+[7,"ブレーザー","田辺裕信",47.2,12],[8,"ヤマニンチェルキ","横山武史",12.2,5],
+[9,"マーゴットゲイン","木幡巧也",6.6,4],[10,"エコロレーヴ","T.マーカンド",6.1,3],
+[11,"インビンシブルパパ","小沢大仁",15.3,6],[12,"クロジシジョー","菱田裕二",54.5,14],
+[13,"モンドプリューム","武藤雅",33.9,11],[14,"ベストグリーン","横山和生",5.7,2],
+[15,"モズナナスター","柴田大知",88.4,16],[16,"ドンアミティエ","荻野極",21.1,8]
+]},
+{ win:"WIN5", venue:"阪神11R", name:"阪神ジュベナイルフィリーズ（GI）", time:"15:40発走", course:"芝1600m・外", heads:18,
+url:"https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde0109202605041120261213%2F24",
+horses:[
+[1,"ジーティーマイカ","松山弘平",3.0,1],[2,"ラプチュラス","国分恭介",111.2,16],
+[3,"ローズサルーテ","小林美駒",15.5,6],[4,"タンタフェリチア","吉村誠之助",98.6,15],
+[5,"シルバーウィル","浜中俊",19.0,7],[6,"レイクイーン","藤懸貴志",49.3,11],
+[7,"ルークウォーム","津村明秀",7.7,3],[8,"イモージェン","北村友一",62.4,13],
+[9,"プルヴィナル","C.ルメール",3.2,2],[10,"タプティ","池添謙一",225.9,18],
+[11,"サルーミアモール","幸英明",150.0,17],[12,"リサナウト","坂井瑠星",12.4,5],
+[13,"フェリチタ","R.キング",19.4,8],[14,"コスモハナミズキ","佐々木大輔",97.6,14],
+[15,"ラムラベイ","松若風馬",41.6,9],[16,"ビップヴィーナス","西村淳也",49.1,10],
+[17,"シティオブドリーム","横山典弘",10.9,4],[18,"ワンダフルワールド","斎藤新",57.3,12]
+]}
+];
+
+var CIRCLED = ["","①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫","⑬","⑭","⑮","⑯","⑰","⑱"];
+// レースごとの表示フィルター（タブ）
+var FILTERS = [
+{id:"all", label:"全頭",
+test:function(pop){ return true;},
+sub:function(n, r){ return "全" + r.heads + "頭";},
+note:function(n, r){ return "全" + r.heads + "頭を表示中";}},
+{id:"top3", label:"3番人気",
+test:function(pop){ return pop <= 3;},
+sub:function(n){ return "以内・" + n + "頭";},
+note:function(n, r){ return "3番人気以内の" + n + "頭を表示中（全" + r.heads + "頭）";}},
+{id:"top7", label:"7番人気",
+test:function(pop){ return pop <= 7;},
+sub:function(n){ return "以内・" + n + "頭";},
+note:function(n, r){ return "7番人気以内の" + n + "頭を表示中（全" + r.heads + "頭）";}},
+{id:"rest", label:"8番人気〜",
+test:function(pop){ return pop >= 8;},
+sub:function(n){ return "残り" + n + "頭";},
+note:function(n, r){ return "8番人気以下の残り" + n + "頭を表示中（全" + r.heads + "頭）";}}
+];
+var raceFilters = RACES.map(function(){ return "top7";}); // 初期表示は従来どおり7番人気以内
+
+function filterById(id){
+return FILTERS.filter(function(f){ return f.id === id;})[0];
+}
+function countFor(r, f){
+return r.horses.filter(function(h){ return f.test(h[4]);}).length;
+}
+
+function frameOf(num, heads){
+// JRAの枠割り: 9〜16頭は外枠から2頭ずつ、17〜18頭は7・8枠が3頭
+if (heads <= 8) return num;
+if (heads <= 16){
+var extra = heads - 8; // 2頭入る枠の数（外側から）
+var singles = 8 - extra; // 1頭だけの枠の数
+if (num <= singles) return num;
+return singles + Math.ceil((num - singles) / 2);
+}
+var extra3 = heads - 16; // 3頭入る枠の数（外側から）
+var doubles = 8 - extra3; // 2頭入る枠の数
+if (num <= doubles * 2) return Math.ceil(num / 2);
+return doubles + Math.ceil((num - doubles * 2) / 3);
+}
+
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+function render(){
+var html = "";
+RACES.forEach(function(r, ri){
+html += '<section class="race" id="race-' + ri + '">';
+html += '<div class="race-head"><div class="win-badge">' + r.win + '</div><div>';
+html += '<h2>' + esc(r.venue) + ' ' + esc(r.name) + '</h2>';
+html += '<div class="sub">' + esc(r.time) + '・' + esc(r.course) + '・' + r.heads + '頭</div>';
+html += '<a href="' + r.url + '" target="_blank" rel="noopener">JRA公式出馬表を見る</a>';
+html += '</div><div class="count">選択中<br><b id="count-' + ri + '">0</b>頭</div></div>';
+html += '<div class="segmented race-tabs" role="group" aria-label="' + esc(r.venue) + ' 表示切り替え">';
+FILTERS.forEach(function(f){
+html += '<button type="button" data-race-tab="' + ri + '" data-filter="' + f.id +
+'" aria-pressed="' + (raceFilters[ri] === f.id) + '">' + f.label +
+'<small>' + f.sub(countFor(r, f), r) + '</small></button>';
+});
+html += '</div>';
+r.horses.forEach(function(h){
+var num = h[0], name = h[1], jockey = h[2], odds = h[3], pop = h[4];
+var f = frameOf(num, r.heads);
+html += '<label class="horse" data-pop="' + pop + '">';
+html += '<span class="num f' + f + '">' + num + '</span>';
+html += '<span class="h-info"><span class="h-name">' + esc(name) + '</span><br>';
+html += '<span class="h-sub"><span class="pop' + (pop <= 3? ' top': '') + '">' + pop + '番人気</span>';
+html += '・単勝' + odds.toFixed(1) + '倍・' + esc(jockey) + '</span></span>';
+html += '<span class="check"><input type="checkbox" data-race="' + ri + '" data-num="' + num +
+'" aria-label="' + esc(r.venue + ' ' + num + '番 ' + name) + '"></span>';
+html += '</label>';
+});
+html += '<div class="filter-note" id="note-' + ri + '"></div>';
+html += '</section>';
+});
+document.getElementById("races").innerHTML = html;
+applyAllFilters();
+update();
+}
+
+function refreshNote(ri){
+var r = RACES[ri], f = filterById(raceFilters[ri]);
+var hiddenSel = 0;
+document.querySelectorAll('input[type="checkbox"][data-race="' + ri + '"]:checked').forEach(function(cb){
+var num = parseInt(cb.getAttribute("data-num"), 10);
+var h = r.horses.filter(function(x){ return x[0] === num;})[0];
+if (h && !f.test(h[4])) hiddenSel++;
+});
+var html = esc(f.note(countFor(r, f), r));
+if (hiddenSel > 0){
+html += '　<span class="hidden-sel">表示外で' + hiddenSel + '頭選択中（チェックは残っています）</span>';
+}
+document.getElementById("note-" + ri).innerHTML = html;
+}
+
+function applyRaceFilter(ri){
+var f = filterById(raceFilters[ri]);
+var sec = document.getElementById("race-" + ri);
+sec.querySelectorAll(".horse").forEach(function(row){
+var pop = parseInt(row.getAttribute("data-pop"), 10);
+row.classList.toggle("hidden-horse", !f.test(pop));
+});
+sec.querySelectorAll("[data-race-tab]").forEach(function(btn){
+btn.setAttribute("aria-pressed", btn.getAttribute("data-filter") === f.id? "true": "false");
+});
+refreshNote(ri);
+}
+
+function syncBulk(){
+var allSame = raceFilters.every(function(id){ return id === raceFilters[0];});
+document.querySelectorAll("[data-bulk]").forEach(function(btn){
+btn.setAttribute("aria-pressed",
+allSame && btn.getAttribute("data-bulk") === raceFilters[0]? "true": "false");
+});
+}
+
+function applyAllFilters(){
+RACES.forEach(function(_, ri){ applyRaceFilter(ri);});
+syncBulk();
+}
+
+function selections(){
+// レースごとに選択中の馬（馬番順）を返す
+return RACES.map(function(r, ri){
+var picked = [];
+document.querySelectorAll('input[type="checkbox"][data-race="' + ri + '"]:checked').forEach(function(cb){
+var num = parseInt(cb.getAttribute("data-num"), 10);
+var h = r.horses.filter(function(x){ return x[0] === num;})[0];
+if (h) picked.push(h);
+});
+picked.sort(function(a, b){ return a[0] - b[0];});
+return picked;
+});
+}
+
+function buildText(sel){
+var name = document.getElementById("myname").value.trim();
+var points = sel.reduce(function(acc, p){ return acc * p.length;}, 1);
+var lines = [];
+lines.push("WIN5予想 12月13日(日)" + (name ? " " + name : ""));
+RACES.forEach(function(r, ri){
+var horses = sel[ri].map(function(h){ return CIRCLED[h[0]] + h[1];}).join("、");
+lines.push(r.win + " " + r.venue + " " + r.name + "：" + horses);
+});
+lines.push("合計 " + points + "点（" + (points * 100).toLocaleString("ja-JP") + "円）");
+return lines.join("\n");
+}
+
+function update(){
+var sel = selections();
+var counts = sel.map(function(p){ return p.length;});
+counts.forEach(function(c, ri){
+document.getElementById("count-" + ri).textContent = c;
+refreshNote(ri);
+});
+var complete = counts.every(function(c){ return c > 0;});
+var points = complete? counts.reduce(function(a, c){ return a * c;}, 1): 0;
+
+var listHtml = "";
+RACES.forEach(function(r, ri){
+listHtml += '<li><span class="rlabel">' + r.win + ' ' + esc(r.venue) + '</span>';
+if (sel[ri].length){
+listHtml += sel[ri].map(function(h){ return CIRCLED[h[0]] + esc(h[1]);}).join("、");
+} else {
+listHtml += '<span class="none">未選択</span>';
+}
+listHtml += '</li>';
+});
+document.getElementById("summaryList").innerHTML = listHtml;
+document.getElementById("totalLine").innerHTML = complete
+? '合計 <b>' + points + '点</b>（' + (points * 100).toLocaleString("ja-JP") + '円）　' +
+counts.join(" × ") + ' = ' + points
+: '全5レースで1頭以上選ぶと、点数が表示されます。';
+if (currentView === "win5"){
+document.getElementById("pointsNum").textContent = points + "点";
+document.getElementById("pointsYen").textContent =
+(points * 100).toLocaleString("ja-JP") + "円（1点100円）";
+var lineBtn = document.getElementById("lineBtn");
+lineBtn.href = complete
+? "https://line.me/R/share?text=" + encodeURIComponent(buildText(sel)) : "#";
+}
+return { sel: sel, complete: complete, counts: counts};
+}
+
+var toastTimer = null;
+function toast(msg){
+var t = document.getElementById("toast");
+t.textContent = msg;
+t.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer = setTimeout(function(){ t.classList.remove("show");}, 2400);
+}
+
+function warnMissing(counts){
+var missing = [];
+counts.forEach(function(c, ri){
+var sec = document.getElementById("race-" + ri);
+if (c === 0){ missing.push(RACES[ri].win + " " + RACES[ri].venue); sec.classList.add("missing");}
+else sec.classList.remove("missing");
+});
+var msg = document.getElementById("warnMsg");
+if (missing.length){
+msg.textContent = "まだ選んでいないレースがあります：" + missing.join("、");
+msg.classList.add("show");
+document.getElementById("race-" + counts.indexOf(0)).scrollIntoView({ behavior:"smooth", block:"center"});
+} else {
+msg.classList.remove("show");
+}
+return missing.length === 0;
+}
+
+document.querySelectorAll("[data-bulk]").forEach(function(btn){
+btn.addEventListener("click", function(){
+var id = btn.getAttribute("data-bulk");
+raceFilters = RACES.map(function(){ return id;});
+applyAllFilters();
+});
+});
+document.getElementById("races").addEventListener("click", function(e){
+var btn = e.target.closest? e.target.closest("[data-race-tab]"): null;
+if (!btn) return;
+var ri = parseInt(btn.getAttribute("data-race-tab"), 10);
+raceFilters[ri] = btn.getAttribute("data-filter");
+applyRaceFilter(ri);
+syncBulk();
+});
+document.getElementById("races").addEventListener("change", function(e){
+if (e.target.type === "checkbox"){
+var ri = parseInt(e.target.getAttribute("data-race"), 10);
+document.getElementById("race-" + ri).classList.remove("missing");
+document.getElementById("warnMsg").classList.remove("show");
+update();
+}
+});
+document.getElementById("myname").addEventListener("input", function(){ update(); updateGraded();});
+document.getElementById("clearBtn").addEventListener("click", function(){
+document.querySelectorAll('input[type="checkbox"]:checked').forEach(function(cb){ cb.checked = false;});
+RACES.forEach(function(_, ri){ document.getElementById("race-" + ri).classList.remove("missing");});
+document.getElementById("warnMsg").classList.remove("show");
+update();
+toast("チェックを全部はずしました");
+});
+document.getElementById("lineBtn").addEventListener("click", function(e){
+if (currentView === "graded"){
+updateGraded();
+if (!gradedComplete()){ e.preventDefault(); warnGraded();}
+return;
+}
+var state = update();
+if (!state.complete){
+e.preventDefault();
+warnMissing(state.counts);
+}
+});
+document.getElementById("copyBtn").addEventListener("click", function(){
+var text;
+if (currentView === "graded"){
+updateGraded();
+if (!gradedComplete()){ warnGraded(); return;}
+text = buildGradedText();
+} else {
+var state = update();
+if (!state.complete){ warnMissing(state.counts); return;}
+text = buildText(state.sel);
+}
+function done(){ toast("予想をコピーしました");}
+function fallback(){
+var ta = document.createElement("textarea");
+ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta); ta.select();
+try { document.execCommand("copy"); done();}
+catch (err) { toast("コピーできませんでした");}
+document.body.removeChild(ta);
+}
+if (navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done, fallback);
+} else fallback();
+});
+
+
+// ===== 重賞タブ =====
+// extra: [騎手当日(騎乗,1着,2着,3着), 会場・同種別(戦,1,2,3), 会場・他種別, 同距離, 当日馬場状態]
+// カペラS: 会場同種別=中山ダート / 他=中山芝 / 距離=ダ1200 / 馬場=ダ稍重
+// 阪神JF: 会場同種別=阪神芝 / 他=阪神ダート / 距離=芝1600 / 馬場=芝良
+var GRADED = [
+{ raceIndex:3, badge:"GIII", condLabel:"ダート稍重", distLabel:"ダ1200m", venueMain:"中山ダート", venueOther:"中山芝",
+extra:[
+[[6,0,0,1],[4,1,0,1],[0,0,0,0],[28,6,3,4],[5,0,2,2]],
+[[1,0,0,0],[5,1,0,1],[0,0,0,0],[22,8,2,3],[4,1,0,1]],
+[[7,2,1,0],[2,2,0,0],[0,0,0,0],[8,6,0,0],[2,1,0,0]],
+[[0,0,0,0],[0,0,0,0],[1,1,0,0],[0,0,0,0],[0,0,0,0]],
+[[3,0,0,0],[6,4,1,0],[0,0,0,0],[10,4,1,1],[4,1,1,0]],
+[[4,1,0,0],[4,1,2,1],[0,0,0,0],[16,3,2,3],[5,2,1,0]],
+[[3,1,0,0],[8,1,0,1],[0,0,0,0],[12,2,0,1],[3,2,0,0]],
+[[6,0,1,0],[1,0,1,0],[0,0,0,0],[9,4,3,0],[3,0,1,0]],
+[[5,0,2,0],[3,1,0,0],[1,0,0,0],[2,2,0,0],[2,1,0,0]],
+[[7,1,1,0],[1,1,0,0],[0,0,0,0],[4,2,1,0],[3,0,0,1]],
+[[0,0,0,0],[6,4,1,0],[1,0,0,0],[6,4,1,0],[1,1,0,0]],
+[[4,0,0,1],[7,1,2,0],[0,0,0,0],[28,6,9,5],[13,2,2,2]],
+[[1,0,0,1],[9,5,0,1],[1,0,0,0],[12,3,2,2],[3,0,2,0]],
+[[4,1,1,0],[0,0,0,0],[0,0,0,0],[4,4,0,0],[4,2,0,1]],
+[[2,0,0,0],[0,0,0,0],[2,0,2,0],[1,0,0,0],[0,0,0,0]],
+[[3,1,0,1],[3,0,1,0],[0,0,0,0],[16,5,3,2],[5,2,1,0]]
+]},
+{ raceIndex:4, badge:"GI", condLabel:"芝・良", distLabel:"芝1600m", venueMain:"阪神芝", venueOther:"阪神ダート",
+extra:[
+[[8,1,1,1],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,2,0,0]],
+[[2,0,0,0],[0,0,0,0],[0,0,0,0],[2,1,0,1],[1,0,0,1]],
+[[4,0,0,0],[0,0,0,0],[0,0,0,0],[2,1,1,0],[0,0,0,0]],
+[[7,0,1,2],[0,0,0,0],[0,0,0,0],[1,1,0,0],[2,1,1,0]],
+[[6,1,0,1],[0,0,0,0],[0,0,0,0],[1,1,0,0],[0,0,0,0]],
+[[5,0,0,0],[1,0,1,0],[0,0,0,0],[2,1,1,0],[3,1,1,1]],
+[[5,2,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[1,1,0,0]],
+[[1,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,1,0,0]],
+[[5,0,1,1],[0,0,0,0],[0,0,0,0],[1,1,0,0],[1,1,0,0]],
+[[4,0,0,0],[0,0,0,0],[0,0,0,0],[2,0,0,0],[2,0,0,0]],
+[[9,1,2,1],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,1,0,0]],
+[[4,0,0,0],[0,0,0,0],[0,0,0,0],[1,0,1,0],[0,0,0,0]],
+[[7,0,1,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,1,1,0]],
+[[8,0,0,0],[0,0,0,0],[0,0,0,0],[1,0,0,1],[2,0,0,2]],
+[[5,1,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[2,2,0,0]],
+[[8,1,1,1],[0,0,0,0],[0,0,0,0],[0,0,0,0],[3,2,1,0]],
+[[2,1,0,0],[1,0,1,0],[0,0,0,0],[2,0,1,1],[2,1,1,0]],
+[[4,0,1,0],[0,0,0,0],[0,0,0,0],[1,1,0,0],[1,1,0,0]]
+]}
+];
+var gradedPicks = GRADED.map(function(){ return {honmei:null, ana:null};});
+var currentView = "win5";
+
+function rankOf(rec){
+var starts = rec[0];
+if (!starts) return "未"; // サンプル0戦は低評価ではなく「未」判定
+var avg = (rec[1]*3 + rec[2]*2 + rec[3]) / (3*starts);
+if (starts >= 2 && avg >= 0.60) return "S";
+if (avg >= 0.35) return "A";
+if (avg >= 0.15) return "B";
+return "C";
+}
+// 騎手・当日調子ランク: [騎乗回数,1着,2着,3着] から判定。未騎乗は「－」で低評価にしない
+function jockeyRank(rec){
+var rides = rec[0], wins = rec[1];
+if (!rides) return {rank:"－", cls:"rNone", label:"未騎乗"};
+var rate = (rec[1]*3 + rec[2]*2 + rec[3]) / (3*rides);
+var r;
+if (wins >= 2 || (rides >= 3 && rate >= 0.35)) r = "S";
+else if (wins >= 1 || rate >= 0.20) r = "A";
+else if (rate >= 0.08) r = "B";
+else r = "C";
+if (rides === 1 && r === "A" && wins === 0) r = "B"; // 1回だけの好走はAにしない
+var labels = {S:"絶好調", A:"好調", B:"まずまず", C:"苦戦中"};
+return {rank:r, cls:"r" + r, label:labels[r]};
+}
+function fmtRec(rec){
+if (!rec[0]) return "0戦";
+return rec[0] + "戦 " + rec[1] + "-" + rec[2] + "-" + rec[3];
+}
+function rankChip(label, rec){
+var r = rankOf(rec);
+var cls = r === "未" ? "rNone" : "r" + r;
+return '<span class="rank"><i class="' + cls + '">' + r + '</i>' + label + ' ' + fmtRec(rec) + '</span>';
+}
+
+function renderGraded(){
+var html = "";
+GRADED.forEach(function(g, gi){
+var r = RACES[g.raceIndex];
+html += '<section class="race" id="graded-' + gi + '">';
+html += '<div class="race-head"><div class="win-badge">' + g.badge + '</div><div>';
+html += '<h2>' + esc(r.venue) + ' ' + esc(r.name) + '</h2>';
+html += '<div class="sub">' + esc(r.time) + '・' + esc(r.course) + '・' + r.heads + '頭・馬場 ' + esc(g.condLabel) + '</div>';
+html += '<a href="' + r.url + '" target="_blank" rel="noopener">JRA公式出馬表を見る</a>';
+html += '</div><div class="count">選択中<br><b id="gcount-' + gi + '">0</b>/2頭</div></div>';
+r.horses.forEach(function(h, hi){
+var num = h[0], name = h[1], jockey = h[2], odds = h[3], pop = h[4];
+var ex = g.extra[hi], jd = ex[0];
+var f = frameOf(num, r.heads);
+html += '<div class="g-horse" id="ghorse-' + gi + '-' + num + '">';
+html += '<div class="g-top"><span class="num f' + f + '">' + num + '</span>';
+html += '<span class="h-info"><span class="h-name">' + esc(name) + '</span><br>';
+html += '<span class="h-sub"><span class="pop' + (pop <= 3 ? ' top' : '') + '">' + pop + '番人気</span>';
+html += '・単勝' + odds.toFixed(1) + '倍・' + esc(jockey) + '</span></span></div>';
+var jr = jockeyRank(jd);
+html += '<div class="jockey-rank"><span class="j-badge ' + jr.cls + '" aria-hidden="true">' + jr.rank + '</span>';
+html += '<span class="j-main"><b>' + esc(jockey) + '・当日調子 ' + jr.rank + '（' + jr.label + '）</b>';
+html += '<small>' + esc(r.venue.slice(0,2)) + '1〜10R: ' +
+(jd[0] ? jd[0] + '回騎乗　1着' + jd[1] + '・2着' + jd[2] + '・3着' + jd[3]
+: 'この競馬場では騎乗なし') + '</small></span></div>';
+html += '<div class="g-data">';
+html += '<span>会場成績: <b>' + esc(g.venueMain) + ' ' + fmtRec(ex[1]) + '</b> ／ ' + esc(g.venueOther) + ' ' + fmtRec(ex[2]) + '</span>';
+html += '</div>';
+html += '<div class="ranks">' + rankChip("距離適正 " + g.distLabel, ex[3]) +
+rankChip("場所適正 " + g.venueMain, ex[1]) +
+rankChip("馬場適正 " + g.condLabel, ex[4]) + '</div>';
+html += '<div class="pick-row">';
+html += '<button type="button" class="pick-btn honmei" data-gpick="' + gi + '" data-kind="honmei" data-num="' + num + '" aria-pressed="false" aria-label="' + esc(r.venue + ' ' + num + '番 ' + name + 'を本命にする') + '">◎ 本命</button>';
+html += '<button type="button" class="pick-btn ana" data-gpick="' + gi + '" data-kind="ana" data-num="' + num + '" aria-pressed="false" aria-label="' + esc(r.venue + ' ' + num + '番 ' + name + 'を穴にする') + '">☆ 穴</button>';
+html += '</div></div>';
+});
+html += '</section>';
+});
+document.getElementById("gradedRaces").innerHTML = html;
+updateGraded();
+}
+
+function gradedHorse(gi, num){
+var r = RACES[GRADED[gi].raceIndex];
+return r.horses.filter(function(h){ return h[0] === num;})[0] || null;
+}
+function gradedComplete(){
+return gradedPicks.every(function(p){ return p.honmei && p.ana;});
+}
+function buildGradedText(){
+var name = document.getElementById("myname").value.trim();
+var lines = ["重賞予想 12月13日(日)" + (name ? " " + name : "")];
+GRADED.forEach(function(g, gi){
+var r = RACES[g.raceIndex];
+var hon = gradedHorse(gi, gradedPicks[gi].honmei);
+var ana = gradedHorse(gi, gradedPicks[gi].ana);
+lines.push(r.venue + " " + r.name);
+lines.push("◎本命 " + CIRCLED[hon[0]] + hon[1]);
+lines.push("☆穴 " + CIRCLED[ana[0]] + ana[1]);
+});
+return lines.join("\n");
+}
+function updateGraded(){
+var picked = 0;
+GRADED.forEach(function(g, gi){
+var r = RACES[g.raceIndex];
+var p = gradedPicks[gi];
+var c = (p.honmei ? 1 : 0) + (p.ana ? 1 : 0);
+picked += c;
+var countEl = document.getElementById("gcount-" + gi);
+if (countEl) countEl.textContent = c;
+r.horses.forEach(function(h){
+var row = document.getElementById("ghorse-" + gi + "-" + h[0]);
+if (!row) return;
+row.classList.toggle("is-honmei", p.honmei === h[0]);
+row.classList.toggle("is-ana", p.ana === h[0]);
+});
+document.querySelectorAll('[data-gpick="' + gi + '"]').forEach(function(btn){
+var kind = btn.getAttribute("data-kind");
+var num = parseInt(btn.getAttribute("data-num"), 10);
+btn.setAttribute("aria-pressed", p[kind] === num ? "true" : "false");
+});
+});
+var listHtml = "";
+GRADED.forEach(function(g, gi){
+var r = RACES[g.raceIndex];
+var hon = gradedPicks[gi].honmei ? gradedHorse(gi, gradedPicks[gi].honmei) : null;
+var ana = gradedPicks[gi].ana ? gradedHorse(gi, gradedPicks[gi].ana) : null;
+listHtml += '<li><span class="rlabel">' + esc(r.venue) + ' ' + esc(r.name) + '</span><br>';
+listHtml += '◎本命 ' + (hon ? CIRCLED[hon[0]] + esc(hon[1]) : '<span class="none">未選択</span>');
+listHtml += '　☆穴 ' + (ana ? CIRCLED[ana[0]] + esc(ana[1]) : '<span class="none">未選択</span>');
+listHtml += '</li>';
+});
+document.getElementById("gradedSummaryList").innerHTML = listHtml;
+if (currentView === "graded"){
+document.getElementById("pointsNum").textContent = picked + "/4頭";
+document.getElementById("pointsYen").textContent = "本命・穴（重賞2レース）";
+document.getElementById("lineBtn").href = gradedComplete()
+? "https://line.me/R/share?text=" + encodeURIComponent(buildGradedText()) : "#";
+}
+return picked;
+}
+function warnGraded(){
+var missing = [];
+GRADED.forEach(function(g, gi){
+var r = RACES[g.raceIndex];
+var sec = document.getElementById("graded-" + gi);
+var lack = [];
+if (!gradedPicks[gi].honmei) lack.push("本命");
+if (!gradedPicks[gi].ana) lack.push("穴");
+if (lack.length){ missing.push(r.venue + "の" + lack.join("・")); sec.classList.add("missing");}
+else sec.classList.remove("missing");
+});
+var msg = document.getElementById("warnMsg");
+if (missing.length){
+msg.textContent = "まだ選んでいないものがあります：" + missing.join("、");
+msg.classList.add("show");
+var first = GRADED.findIndex(function(_, gi){ return !gradedPicks[gi].honmei || !gradedPicks[gi].ana;});
+document.getElementById("graded-" + first).scrollIntoView({behavior:"smooth", block:"center"});
+} else msg.classList.remove("show");
+return missing.length === 0;
+}
+function setView(view){
+currentView = view;
+document.getElementById("win5View").hidden = view !== "win5";
+document.getElementById("gradedView").hidden = view !== "graded";
+document.querySelectorAll("[data-main]").forEach(function(btn){
+btn.setAttribute("aria-pressed", btn.getAttribute("data-main") === view ? "true" : "false");
+});
+document.getElementById("warnMsg").classList.remove("show");
+if (view === "graded") updateGraded(); else update();
+}
+document.querySelectorAll("[data-main]").forEach(function(btn){
+btn.addEventListener("click", function(){ setView(btn.getAttribute("data-main"));});
+});
+document.getElementById("gradedRaces").addEventListener("click", function(e){
+var btn = e.target.closest ? e.target.closest("[data-gpick]") : null;
+if (!btn) return;
+var gi = parseInt(btn.getAttribute("data-gpick"), 10);
+var kind = btn.getAttribute("data-kind");
+var num = parseInt(btn.getAttribute("data-num"), 10);
+var p = gradedPicks[gi];
+if (p[kind] === num) p[kind] = null;
+else {
+p[kind] = num;
+var other = kind === "honmei" ? "ana" : "honmei";
+if (p[other] === num) p[other] = null;
+}
+document.getElementById("graded-" + gi).classList.remove("missing");
+document.getElementById("warnMsg").classList.remove("show");
+updateGraded();
+});
+document.getElementById("gradedClearBtn").addEventListener("click", function(){
+gradedPicks = GRADED.map(function(){ return {honmei:null, ana:null};});
+GRADED.forEach(function(_, gi){ document.getElementById("graded-" + gi).classList.remove("missing");});
+document.getElementById("warnMsg").classList.remove("show");
+updateGraded();
+toast("本命・穴を全部はずしました");
+});
+
+// 締切カウントダウン（2026/12/13 14:40 日本時間で固定）
+var DEADLINE = new Date("2026-12-13T14:40:00+09:00");
+function tick(){
+var pill = document.getElementById("deadlinePill");
+var diff = DEADLINE - new Date();
+if (diff <= 0){
+pill.textContent = "発売締切 14:40（締切を過ぎています）";
+pill.classList.remove("urgent");
+return;
+}
+var s = Math.floor(diff / 1000);
+var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+var pad = function(n){ return (n < 10? "0": "") + n;};
+pill.textContent = "発売締切 14:40・あと " + (h > 0? h + ":" + pad(m) + ":" + pad(sec): m + ":" + pad(sec));
+pill.classList.toggle("urgent", diff < 30 * 60 * 1000);
+}
+tick();
+setInterval(tick, 1000);
+
+// ライト／ダーク切り替え（初期表示はライト固定）
+document.getElementById("themeBtn").addEventListener("click", function(){
+var dark = document.documentElement.getAttribute("data-theme") !== "dark";
+document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+this.textContent = dark ? "ダーク表示中・ライトにする" : "ライト表示中・ダークにする";
+this.setAttribute("aria-pressed", dark ? "true" : "false");
+this.setAttribute("aria-label", dark ? "ライトモードに切り替える" : "ダークモードに切り替える");
+});
+
+render();
+renderGraded();
+</script>
+</body>
+</html>
