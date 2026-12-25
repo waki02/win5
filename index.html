@@ -204,7 +204,17 @@ html[data-theme="dark"] .g-horse.is-honmei{background:#3a2f14}
 .pick-btn[aria-pressed="true"].honmei{background:var(--gold);border-color:var(--gold);color:#fff}
 .pick-btn[aria-pressed="true"].ana{background:var(--green);border-color:var(--green);color:#fff}
 .pick-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-@media (max-width:480px){.g-data,.ranks,.pick-row,.jockey-rank{margin-left:0}}
+.total-rank{display:inline-flex;align-items:center;gap:5px;margin-left:8px;vertical-align:middle;border-radius:999px;padding:2px 9px 2px 3px;font-size:.78rem;font-weight:800;background:var(--bg);border:1px solid var(--line);color:var(--sub);white-space:nowrap}
+.total-rank i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900}
+.total-rank .rS{background:#b8860b}.total-rank .rA{background:#1d7a3a}.total-rank .rB{background:#2f6fb2}.total-rank .rC{background:#a15c48}
+.total-rank .rNone{background:transparent;color:var(--sub);border:1.5px dashed var(--sub);font-size:.7rem}
+.trend{margin:9px 0 0 45px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)}
+.trend h3{margin:0 0 6px;font-size:.82rem}
+.trend-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:.78rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.trend-grid b{color:var(--ink)}
+.trend .pts{color:var(--green);font-weight:800;white-space:nowrap}
+@media (max-width:560px){.trend-grid{grid-template-columns:1fr}}
+@media (max-width:480px){.g-data,.ranks,.pick-row,.jockey-rank,.trend{margin-left:0}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 @media print{.bottombar,.modebar,.maintabs,.pick-row,.race-tabs,.filter-note,.clear-btn,.toast{display:none}body{padding-bottom:0}}
 </style>
@@ -266,6 +276,7 @@ html[data-theme="dark"] .g-horse.is-honmei{background:#3a2f14}
 <p class="mode-title">重賞メインレース（本命◎と穴☆を1頭ずつ）</p>
 <p class="mode-desc">2026年12月20日（日）の重賞は阪神11R朝日杯フューチュリティステークス（GI）15:40発走の1レースです。「本命」と「穴」を1頭ずつ、合計2頭だけ選べます（もう一度押すと外れます）。データは15:04頃時点のものです：人気・単勝オッズはその時点、騎手は当日阪神1〜9Rの騎乗・着順（10Rは集計時点で結果未確定のため含めていません）、馬は発走前までの会場別（芝／ダート）・同距離・当日の馬場状態での成績です。阪神芝は稍重でした。</p>
 <p class="mode-desc">適正ランク（距離／場所／馬場）は成績から自動判定しています。1着=3点・2着=2点・3着=1点の平均が、S＝0.60以上（2戦以上）、A＝0.35以上、B＝0.15以上、C＝それ未満です。サンプルが0戦（未経験）の場合は低評価にはせず「未」と判定します。場所はその会場の同じ芝／ダートでの成績で判定しています。公式評価ではなく、過去成績からの参考ランクです。</p>
+<p class="mode-desc"><b>総合期待値ランク（馬名の横・100点満点）</b>は、人気・オッズ自体ではなく、過去10年のそのレース傾向から出した確率を点数化しています。重みは人気帯20点／前走レース10点／前走着順10点／枠番10点／年齢10点／性別5点／騎手の当日調子10点／距離適正10点／場所適正5点／馬場適正10点です。各確率項目は「1着率×2＋3着内率」を過去10年全体の平均と比べ、出走数が少ない区分は平均側へ寄せる補正をしています。適正が0戦の項目は低評価にせず中立点です。S＝65点以上、A＝52点以上、B＝40点以上、C＝40点未満。公式評価ではなく参考ランクです。過去10年データが未掲載のレースでは「未算出」と表示します。</p>
 <p class="mode-desc"><b>騎手・当日調子ランク</b>は、その競馬場の当日1〜9Rの成績で判定しています（1着=3点・2着=2点・3着=1点の得点率）。S＝絶好調（2勝以上、または3回以上騎乗で得点率0.35以上）、A＝好調（1勝以上、または得点率0.20以上）、B＝まずまず（得点率0.08以上）、C＝苦戦中（それ未満）、－＝その競馬場では当日未騎乗です。</p>
 </div>
 <div id="gradedRaces"></div>
@@ -637,6 +648,22 @@ navigator.clipboard.writeText(text).then(done, fallback);
 
 // ===== 重賞タブ =====
 // extra: [騎手当日(騎乗,1着,2着,3着), 会場・同種別(戦,1,2,3), 会場・他種別, 同距離, 当日馬場状態]
+// 【過去10年トレンド＋総合期待値ランクのデータ形式】各 GRADED 要素に以下を追加する。
+// profiles: horses と同じ順・同じ頭数の配列。各要素 {age:4, sex:"牡"|"牝"|"セン",
+//   prevRace:"天皇賞（秋）"（前走レース名。デビュー等で前走なしは null）,
+//   prevGrade:"G1"|"G2"|"G3"|"OP"|"条件"（前走の格。前走なしは null）,
+//   prevFinish:2（前走着順。前走なしは null）}
+// trend: そのレース過去10年（当年を除く直近10回）の集計。値はすべて [出走数, 1着数, 3着内数]。
+//   { years:"2016〜2025", total:[出走,1着,3着内],
+//     pop:{"1":[...],"2":[...],"3":[...],"4-6":[...],"7-9":[...],"10+":[...]},
+//     frame:{"1":[...], ... "8":[...]}, age:{"2":[...],"3":[...],"4":[...],...},
+//     sex:{"牡":[...],"牝":[...],"セン":[...]},
+//     prevRace:{"天皇賞（秋）":[...], ...}（過去10年で10頭以上出走した前走レースのみ個別に載せる）,
+//     prevGrade:{"G1":[...],"G2":[...],"G3":[...],"OP":[...],"条件":[...]},
+//     prevFinish:{"1":[...],"2":[...],"3":[...],"4+":[...]} }
+// 前走レースが trend.prevRace に無い馬は prevGrade の集計で代用する（表示に「格集計」と明記）。
+// trend または profiles が無いレースは総合ランク「未算出」で表示し、ページは壊れない。
+// 集計は性別を牡・牝・センに分けること（「牡・セ」合算の既存表をそのまま使わない）。
 // 朝日杯FS (2026-12-20日): 会場同種別=阪神芝 / 他=阪神ダート / 距離=芝1600 / 馬場=芝稍重 / 騎手=阪神1〜9R
 var GRADED = [
 { badge:"GI", condLabel:"芝・稍重", distLabel:"芝1600m", venueMain:"阪神芝", venueOther:"阪神ダート", jockeyLabel:"1〜9R",
@@ -719,6 +746,96 @@ var cls = r === "未" ? "rNone" : "r" + r;
 return '<span class="rank"><i class="' + cls + '">' + r + '</i>' + label + ' ' + fmtRec(rec) + '</span>';
 }
 
+
+// ===== 総合期待値ランク（過去10年確率＋当日・適正） =====
+var TREND_WEIGHTS = {pop:20, prevRace:10, prevFinish:10, frame:10, age:10, sex:5};
+function clamp01(x){ return Math.max(0, Math.min(1, x)); }
+function popBand(pop){ return pop<=1?"1":pop<=2?"2":pop<=3?"3":pop<=6?"4-6":pop<=9?"7-9":"10+"; }
+function popBandLabel(band){ return band==="10+"?"10番人気以下":band.indexOf("-")>0?band.replace("-","〜")+"番人気":band+"番人気"; }
+function finishBand(fin){ return fin==null?null:(fin<=3?String(fin):"4+"); }
+// 確率項目の点数: 指数=(1着率×2+3着内率)。出走数nの区分は擬似カウント20頭分を全体平均で補い、
+// 平均側へ縮小する。全体平均と同じ指数で重みの半分、平均の2倍以上で満点。
+function trendScore(rec, total, weight){
+if (!rec || !rec[0] || !total || !total[0]) return null;
+var avgIdx = (2*total[1] + total[2]) / total[0];
+if (!(avgIdx > 0)) return null;
+var pseudo = 20;
+var shrunkIdx = (2*rec[1] + rec[2] + pseudo*avgIdx) / (rec[0] + pseudo);
+return weight * clamp01(0.5 * shrunkIdx / avgIdx);
+}
+// 適正項目の点数: [戦,1着,2着,3着] の得点率(1着3/2着2/3着1)を、0戦は中立(半分)、
+// 少戦数は擬似2戦・中立率0.25で縮小。得点率0.5以上で満点。
+function aptitudeScore(rec, weight){
+if (!rec || !rec[0]) return weight * 0.5;
+var rate = (rec[1]*3 + rec[2]*2 + rec[3]) / (3*rec[0]);
+var shrunk = (rec[0]*rate + 2*0.25) / (rec[0] + 2);
+return weight * clamp01(shrunk / 0.5);
+}
+// 騎手当日調子の点数: 未騎乗は中立(半分)。得点率を擬似2騎乗・中立率0.15で縮小し0.35以上で満点。
+function jockeyScore(rec, weight){
+if (!rec || !rec[0]) return weight * 0.5;
+var rate = (rec[1]*3 + rec[2]*2 + rec[3]) / (3*rec[0]);
+var shrunk = (rec[0]*rate + 2*0.15) / (rec[0] + 2);
+return weight * clamp01(shrunk / 0.35);
+}
+function totalRankOf(score){
+if (score == null) return "未";
+if (score >= 65) return "S";
+if (score >= 52) return "A";
+if (score >= 40) return "B";
+return "C";
+}
+// 1頭分の内訳を返す。trend/profiles が無ければ null（未算出）。
+function gradedBreakdown(g, h, hi, ex){
+var prof = g.profiles && g.profiles[hi];
+var tr = g.trend;
+if (!prof || !tr || !tr.total) return null;
+var num = h[0], pop = h[4];
+var r = (g.race || RACES[g.raceIndex]);
+var frame = frameOf(num, r.heads);
+var prevRec = null, prevLabel = "前走なし", prevFallback = false;
+if (prof.prevRace && tr.prevRace && tr.prevRace[prof.prevRace]){
+prevRec = tr.prevRace[prof.prevRace]; prevLabel = prof.prevRace;
+} else if (prof.prevGrade && tr.prevGrade && tr.prevGrade[prof.prevGrade]){
+prevRec = tr.prevGrade[prof.prevGrade];
+prevLabel = (prof.prevRace ? prof.prevRace + "／" : "") + "前走" + prof.prevGrade;
+prevFallback = true;
+} else if (prof.prevRace){
+prevLabel = prof.prevRace;
+}
+var fb = finishBand(prof.prevFinish);
+var items = [
+{key:"pop", label:"人気帯", cat:popBandLabel(popBand(pop)), rec:tr.pop && tr.pop[popBand(pop)], weight:TREND_WEIGHTS.pop},
+{key:"prevRace", label:"前走レース", cat:prevLabel + (prevFallback?"（格集計）":""), rec:prevRec, weight:TREND_WEIGHTS.prevRace},
+{key:"prevFinish", label:"前走着順", cat:fb==null?"前走なし":(fb==="4+"?"前走4着以下":"前走"+fb+"着"), rec:fb==null?null:(tr.prevFinish && tr.prevFinish[fb]), weight:TREND_WEIGHTS.prevFinish},
+{key:"frame", label:"枠番", cat:frame+"枠", rec:tr.frame && tr.frame[String(frame)], weight:TREND_WEIGHTS.frame},
+{key:"age", label:"年齢", cat:prof.age+"歳", rec:tr.age && tr.age[String(prof.age)], weight:TREND_WEIGHTS.age},
+{key:"sex", label:"性別", cat:prof.sex, rec:tr.sex && tr.sex[prof.sex], weight:TREND_WEIGHTS.sex}
+];
+var total = 0;
+items.forEach(function(it){
+it.score = trendScore(it.rec, tr.total, it.weight);
+if (it.score == null) it.score = it.weight * 0.5; // 区分データなしは中立点（表示は「データなし」）
+total += it.score;
+});
+total += jockeyScore(ex[0], 10);
+total += aptitudeScore(ex[3], 10); // 距離適正
+total += aptitudeScore(ex[1], 5);  // 場所適正
+total += aptitudeScore(ex[4], 10); // 馬場適正
+return {items:items, total:total, rank:totalRankOf(total), years:tr.years || "過去10年"};
+}
+function fmtTrendItem(it){
+var head = '<span><b>' + esc(it.label) + '</b> ' + esc(it.cat) + '：';
+if (!it.rec || !it.rec[0]) return head + 'データなし <span class="pts">' + it.score.toFixed(1) + '/' + it.weight + '点</span></span>';
+var winPct = (100*it.rec[1]/it.rec[0]).toFixed(1);
+var topPct = (100*it.rec[2]/it.rec[0]).toFixed(1);
+return head + it.rec[0] + '頭 1着' + winPct + '%・3着内' + topPct + '% <span class="pts">' + it.score.toFixed(1) + '/' + it.weight + '点</span></span>';
+}
+function totalRankBadge(bd){
+if (!bd) return '<span class="total-rank" title="過去10年データ未掲載のため未算出"><i class="rNone">未</i>総合 未算出</span>';
+return '<span class="total-rank" title="総合期待値ランク（参考）"><i class="r' + bd.rank + '">' + bd.rank + '</i>総合 ' + bd.rank + '・' + bd.total.toFixed(1) + '点</span>';
+}
+
 function renderGraded(){
 var html = "";
 GRADED.forEach(function(g, gi){
@@ -733,11 +850,15 @@ r.horses.forEach(function(h, hi){
 var num = h[0], name = h[1], jockey = h[2], odds = h[3], pop = h[4];
 var ex = g.extra[hi], jd = ex[0];
 var f = frameOf(num, r.heads);
+var bd = gradedBreakdown(g, h, hi, ex);
+var prof = g.profiles && g.profiles[hi];
 html += '<div class="g-horse" id="ghorse-' + gi + '-' + num + '">';
 html += '<div class="g-top"><span class="num f' + f + '">' + num + '</span>';
-html += '<span class="h-info"><span class="h-name">' + esc(name) + '</span><br>';
+html += '<span class="h-info"><span class="h-name">' + esc(name) + '</span>' + totalRankBadge(bd) + '<br>';
 html += '<span class="h-sub"><span class="pop' + (pop <= 3 ? ' top' : '') + '">' + pop + '番人気</span>';
-html += '・単勝' + odds.toFixed(1) + '倍・' + esc(jockey) + '</span></span></div>';
+html += '・単勝' + odds.toFixed(1) + '倍・' + esc(jockey);
+if (prof) html += '・' + esc(prof.sex) + prof.age + '歳' + (prof.prevRace ? '・前走' + esc(prof.prevRace) + (prof.prevFinish ? prof.prevFinish + '着' : '') : '');
+html += '</span></span></div>';
 var jr = jockeyRank(jd);
 html += '<div class="jockey-rank"><span class="j-badge ' + jr.cls + '" aria-hidden="true">' + jr.rank + '</span>';
 html += '<span class="j-main"><b>' + esc(jockey) + '・当日調子 ' + jr.rank + '（' + jr.label + '）</b>';
@@ -750,6 +871,11 @@ html += '</div>';
 html += '<div class="ranks">' + rankChip("距離適正 " + g.distLabel, ex[3]) +
 rankChip("場所適正 " + g.venueMain, ex[1]) +
 rankChip("馬場適正 " + g.condLabel, ex[4]) + '</div>';
+if (bd){
+html += '<div class="trend"><h3>過去10年（' + esc(bd.years) + '）の傾向と確率</h3><div class="trend-grid">';
+bd.items.forEach(function(it){ html += fmtTrendItem(it);});
+html += '</div></div>';
+}
 html += '<div class="pick-row">';
 html += '<button type="button" class="pick-btn honmei" data-gpick="' + gi + '" data-kind="honmei" data-num="' + num + '" aria-pressed="false" aria-label="' + esc(r.venue + ' ' + num + '番 ' + name + 'を本命にする') + '">◎ 本命</button>';
 html += '<button type="button" class="pick-btn ana" data-gpick="' + gi + '" data-kind="ana" data-num="' + num + '" aria-pressed="false" aria-label="' + esc(r.venue + ' ' + num + '番 ' + name + 'を穴にする') + '">☆ 穴</button>';
