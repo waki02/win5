@@ -228,6 +228,34 @@ html[data-theme="dark"] .pickup-summary b{color:#e8c766}
 .pickup-badge.is-provisional{background:transparent;color:#8a6508;border:1.5px dashed #b8860b;box-shadow:none}
 html[data-theme="dark"] .pickup-badge.is-provisional{color:#e8c766}
 .elim-ok{color:#1d7a3a}.elim-weak{color:#b8860b}.elim-out{color:#c0392b}.elim-none{color:var(--sub)}
+
+/* 重賞レイアウト統制（2026-12-26）: 馬名・総合バッジ・推奨マークを1行に固定 */
+.h-name-row{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:nowrap}
+.h-name-row .h-name{font-size:.95rem;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.h-name-row .total-rank{flex:none;margin-left:0;padding:2px 7px 2px 3px;font-size:.72rem}
+.h-name-row .total-rank i{width:19px;height:19px;font-size:.8rem}
+.pickup-mark{flex:none;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#b8860b;color:#fff;font-size:.95rem;font-weight:900;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.pickup-mark.is-provisional{background:transparent;color:#8a6508;border:1.5px dashed #b8860b;box-shadow:none}
+html[data-theme="dark"] .pickup-mark.is-provisional{color:#e8c766}
+.h-sub{display:block;margin-top:1px}
+/* レース情報ヘッダー: 緑背景・白文字でレースの境目を明確に */
+.race-head.graded-head{flex-wrap:wrap;background:linear-gradient(160deg,#145c2b 0%,#1d7a3a 70%,#2e8a49 100%);color:#fff;border-bottom:0}
+html[data-theme="dark"] .race-head.graded-head{background:linear-gradient(160deg,#0d3d1d 0%,#145c2b 70%,#1d6a34 100%)}
+.race-head.graded-head .win-badge{background:#fff;color:#145c2b}
+.race-head.graded-head .sub{color:rgba(255,255,255,.88)}
+.race-head.graded-head .count{color:rgba(255,255,255,.85)}
+.race-head.graded-head .count b{color:#fff}
+.race-head.graded-head a{color:#fff;text-decoration:underline}
+.race-reco{flex:1 1 100%;margin-top:8px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:7px 10px;font-size:.88rem;line-height:1.45}
+.race-reco b{color:#ffe9a8}
+/* 説明文アコーディオン */
+.desc-acc{margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.desc-acc summary{cursor:pointer;font-weight:800;font-size:.88rem;padding:10px 12px;list-style:none}
+.desc-acc summary::-webkit-details-marker{display:none}
+.desc-acc summary::after{content:"＋ 開く";float:right;color:var(--green);font-size:.8rem}
+.desc-acc[open ] summary::after{content:"－ 閉じる"}
+.desc-acc .mode-desc{padding:0 12px}
+.desc-acc .mode-desc:last-child{padding-bottom:10px}
 @media (max-width:560px){.trend-grid{grid-template-columns:1fr}}
 @media (max-width:480px){.g-data,.ranks,.pick-row,.jockey-rank,.trend{margin-left:0}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
@@ -290,11 +318,13 @@ html[data-theme="dark"] .pickup-badge.is-provisional{color:#e8c766}
 <div class="panel modebar">
 <p class="mode-title">重賞メインレース（本命◎と穴☆を1頭ずつ）</p>
 <p class="mode-desc">2026年12月26日（土）・27日（日）の重賞は4レースです：中山大障害（J・GI）12/26 15:00、阪神カップ（GII）12/26 15:20、ホープフルステークス（GI）12/26 15:45、有馬記念（GI）12/27 15:40。各レースで「本命」と「穴」を1頭ずつ選べます（もう一度押すと外れます）。データは12/26 01:13時点のプレビューで、人気・単勝オッズは未確定（暫定ランク・暫定PICKUP表示）です。オッズは発走30分前と15分前に確認して更新します。馬場状態は12/25発表分（中山芝・重／阪神芝・稍重）で、当日発表で変わる場合があります。</p>
+<details class="desc-acc"><summary>評価の見方・計算方法（総合ランク／消去法PICKUP／騎手当日調子）</summary>
 <p class="mode-desc">適正ランク（距離／場所／馬場）は成績から自動判定しています。1着=3点・2着=2点・3着=1点の平均が、S＝0.60以上（2戦以上）、A＝0.35以上、B＝0.15以上、C＝それ未満です。サンプルが0戦（未経験）の場合は低評価にはせず「未」と判定します。場所はその会場の同じ芝／ダートでの成績で判定しています。公式評価ではなく、過去成績からの参考ランクです。</p>
 <p class="mode-desc"><b>総合期待値ランク（馬名の横・100点満点）</b>は、人気・オッズ自体ではなく、過去10年のそのレース傾向から出した確率を点数化しています。重みは人気帯25点／前走レース10点／前走着順10点／枠番10点／年齢10点／性別5点／距離適正15点／場所適正5点／馬場適正10点です。騎手の当日調子は総合評価と消去法PICKUPには含めず、単体表示として見てください。各確率項目は「1着率×2＋3着内率」を過去10年全体の平均と比べ、出走数が少ない区分は平均側へ寄せる補正をしています。適正が0戦の項目は低評価にせず中立点です。S＝65点以上、A＝52点以上、B＝40点以上、C＝40点未満。公式評価ではなく参考ランクです。過去10年データが未掲載のレースでは「未算出」と表示します。</p>
 <p class="mode-desc"><b>消去法PICKUP</b>は、過去10年の傾向（人気帯・前走レース・前走着順・枠番・年齢・性別）を組み合わせた消去法で1〜3頭に絞るマークです。各項目は、その区分の3着内率（出走数が少ない区分は全体平均側へ寄せる補正済み）が全体平均以上なら○、平均未満だが半分以上なら△（弱い減点）、平均の半分未満かつ過去10年20頭以上出走した区分なら×（強い消去）と判定します。20頭未満の区分は△×の消去理由にしません（平均以上なら○、それ以外は－表示）。前走着順は前走1着／2着／3着／4着以下の区分率で判定し、「前走何着以内が残るか」の境界が項目ごとに表れます。基本条件は「×ゼロ・△1つ以内・総合ランクA以上」で、残りが3頭を超えたら△ゼロ→総合S以上へ段階的に厳しくし、それでも超える場合は総合点上位3頭に絞ります。逆に0頭の場合は△2つまで→総合B以上→×1つまで、と段階的に緩めて最低1頭は残します。適用した段階は各レース上部の要約に表示します。</p>
 <p class="mode-desc"><b>オッズ未確定プレビュー（金曜17:00頃更新）</b>では、出走馬・枠順・過去10年傾向・適正などを先に掲載し、人気・単勝オッズは「オッズ未確定」と表示します。この間、人気帯の確率項目は中立点（配点の半分）で消去判定にも使わず、総合ランクとPICKUPは「暫定」表示になります。オッズは発走30分前と15分前に確認して更新し、人気・オッズが入ると暫定表示が消えて通常計算になります。騎手の当日調子は総合評価には含めず単体で表示します（当日レース前は未騎乗表示）。</p>
 <p class="mode-desc"><b>騎手・当日調子ランク</b>は、その競馬場の当日1〜9Rの成績で判定しています（1着=3点・2着=2点・3着=1点の得点率）。S＝絶好調（2勝以上、または3回以上騎乗で得点率0.35以上）、A＝好調（1勝以上、または得点率0.20以上）、B＝まずまず（得点率0.08以上）、C＝苦戦中（それ未満）、－＝その競馬場では当日未騎乗です。</p>
+</details>
 </div>
 <div id="gradedRaces"></div>
 <div class="panel summary">
@@ -877,20 +907,14 @@ if (got.length >= 1) return {picked:got.slice().sort(pickupSort).slice(0,3), sta
 return {picked:entries.slice().sort(pickupSort).slice(0,1), stage:"全馬に強い消去があるため、消去が最も少なく総合点最上位の1頭"};
 }
 function totalRankBadge(bd){
-if (!bd) return '<span class="total-rank" title="過去10年データ未掲載のため未算出"><i class="rNone">未</i>総合 未算出</span>';
-return '<span class="total-rank' + (bd.provisional ? ' is-provisional' : '') + '" title="総合期待値ランク（参考）' + (bd.provisional ? '。オッズ未確定のため暫定（人気帯は中立点）' : '') + '"><i class="r' + bd.rank + '">' + bd.rank + '</i>総合 ' + bd.rank + '・' + bd.total.toFixed(1) + '点' + (bd.provisional ? '（暫定）' : '') + '</span>';
+if (!bd) return '<span class="total-rank" title="過去10年データ未掲載のため総合未算出"><i class="rNone">未</i>総合未算出</span>';
+return '<span class="total-rank' + (bd.provisional ? ' is-provisional' : '') + '" title="総合期待値ランク（参考）' + (bd.provisional ? '。オッズ未確定のため暫定（人気帯は中立点）' : '') + '"><i class="r' + bd.rank + '">' + bd.rank + '</i>総合' + bd.rank + ' ' + bd.total.toFixed(1) + (bd.provisional ? '（暫定）' : '') + '</span>';
 }
 
 function renderGraded(){
 var html = "";
 GRADED.forEach(function(g, gi){
 var r = (g.race || RACES[g.raceIndex]);
-html += '<section class="race" id="graded-' + gi + '">';
-html += '<div class="race-head"><div class="win-badge">' + g.badge + '</div><div>';
-html += '<h2>' + esc(r.venue) + ' ' + esc(r.name) + '</h2>';
-html += '<div class="sub">' + esc(r.time) + '・' + esc(r.course) + '・' + r.heads + '頭・馬場 ' + esc(g.condLabel) + '</div>';
-html += '<a href="' + r.url + '" target="_blank" rel="noopener">' + esc(r.linkLabel || "JRA公式出馬表を見る") + '</a>';
-html += '</div><div class="count">選択中<br><b id="gcount-' + gi + '">0</b>/2頭</div></div>';
 var bds = r.horses.map(function(h, hi){ return gradedBreakdown(g, h, hi, g.extra[hi]); });
 var entries = [];
 r.horses.forEach(function(h, hi){
@@ -899,6 +923,17 @@ entries.push({num:h[0], name:h[1], bd:bds[hi], elim:elimOf(bds[hi], g.trend)});
 });
 var pickup = selectPickup(entries);
 var raceProvisional = r.horses.some(function(h){ return h[3] == null || h[4] == null; });
+html += '<section class="race" id="graded-' + gi + '">';
+html += '<div class="race-head graded-head"><div class="win-badge">' + g.badge + '</div><div>';
+html += '<h2>' + esc(r.venue) + ' ' + esc(r.name) + '</h2>';
+html += '<div class="sub">' + esc(r.time) + '・' + esc(r.course) + '・' + r.heads + '頭・馬場 ' + esc(g.condLabel) + '</div>';
+html += '<a href="' + r.url + '" target="_blank" rel="noopener">' + esc(r.linkLabel || "JRA公式出馬表を見る") + '</a>';
+html += '</div><div class="count">選択中<br><b id="gcount-' + gi + '">0</b>/2頭</div>';
+if (pickup.picked.length){
+html += '<div class="race-reco"><b>★ データ推奨馬' + (raceProvisional ? '（暫定）' : '') + ':</b> ' +
+pickup.picked.map(function(e){ return e.num + '番 ' + esc(e.name) + '（総合' + e.bd.rank + '・' + e.bd.total.toFixed(1) + '点）'; }).join('、') + '</div>';
+}
+html += '</div>';
 if (raceProvisional){
 html += '<p class="preview-note"><b>オッズ未確定プレビュー</b>：人気・単勝オッズは未確定のため、人気帯は中立点・消去判定なしで、総合ランクとPICKUPは暫定です。' +
 (g.previewNote ? esc(g.previewNote) : 'オッズは発走30分前と15分前に確認して更新予定です。') + '</p>';
@@ -922,8 +957,8 @@ var bd = bds[hi];
 var prof = g.profiles && g.profiles[hi];
 html += '<div class="g-horse' + (pickupNums[num] ? ' is-pickup' : '') + '" id="ghorse-' + gi + '-' + num + '">';
 html += '<div class="g-top"><span class="num f' + f + '">' + num + '</span>';
-html += '<span class="h-info"><span class="h-name">' + esc(name) + '</span>' + totalRankBadge(bd) +
-(pickupNums[num] ? '<span class="pickup-badge' + (raceProvisional ? ' is-provisional' : '') + '" title="消去法で残った馬' + (raceProvisional ? '（オッズ未確定のため暫定）' : '') + '">★ PICKUP' + (raceProvisional ? '（暫定）' : '') + '</span>' : '') + '<br>';
+html += '<span class="h-info"><span class="h-name-row"><span class="h-name" title="' + esc(name) + '">' + esc(name) + '</span>' + totalRankBadge(bd) +
+(pickupNums[num] ? '<span class="pickup-mark' + (raceProvisional ? ' is-provisional' : '') + '" title="データ推奨馬（消去法PICKUP' + (raceProvisional ? '・暫定' : '') + '）" aria-label="データ推奨馬' + (raceProvisional ? '（暫定）' : '') + '">★</span>' : '') + '</span>';
 if (pop == null && odds == null){
 html += '<span class="h-sub"><span class="pop">オッズ未確定</span>・' + esc(jockey);
 } else {
