@@ -213,6 +213,16 @@ html[data-theme="dark"] .g-horse.is-honmei{background:#3a2f14}
 .trend-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:.78rem;color:var(--sub);font-variant-numeric:tabular-nums}
 .trend-grid b{color:var(--ink)}
 .trend .pts{color:var(--green);font-weight:800;white-space:nowrap}
+.pickup-badge{display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:900;letter-spacing:.04em;background:#b8860b;color:#fff;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.g-horse.is-pickup{box-shadow:inset 4px 0 0 #b8860b;background:#fdf6e0}
+html[data-theme="dark"] .g-horse.is-pickup{background:#332a10}
+.pickup-summary{margin:0;padding:10px 14px;border-bottom:1px solid var(--line);background:#fdf6e0;font-size:.9rem;line-height:1.5}
+html[data-theme="dark"] .pickup-summary{background:#332a10}
+.pickup-summary b{color:#8a6508}
+html[data-theme="dark"] .pickup-summary b{color:#e8c766}
+.pickup-summary small{display:block;color:var(--sub);font-size:.78rem}
+.elim{font-weight:900;margin-right:2px}
+.elim-ok{color:#1d7a3a}.elim-weak{color:#b8860b}.elim-out{color:#c0392b}.elim-none{color:var(--sub)}
 @media (max-width:560px){.trend-grid{grid-template-columns:1fr}}
 @media (max-width:480px){.g-data,.ranks,.pick-row,.jockey-rank,.trend{margin-left:0}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
@@ -277,6 +287,7 @@ html[data-theme="dark"] .g-horse.is-honmei{background:#3a2f14}
 <p class="mode-desc">2026年12月20日（日）の重賞は阪神11R朝日杯フューチュリティステークス（GI）15:40発走の1レースです。「本命」と「穴」を1頭ずつ、合計2頭だけ選べます（もう一度押すと外れます）。データは15:04頃時点のものです：人気・単勝オッズはその時点、騎手は当日阪神1〜9Rの騎乗・着順（10Rは集計時点で結果未確定のため含めていません）、馬は発走前までの会場別（芝／ダート）・同距離・当日の馬場状態での成績です。阪神芝は稍重でした。</p>
 <p class="mode-desc">適正ランク（距離／場所／馬場）は成績から自動判定しています。1着=3点・2着=2点・3着=1点の平均が、S＝0.60以上（2戦以上）、A＝0.35以上、B＝0.15以上、C＝それ未満です。サンプルが0戦（未経験）の場合は低評価にはせず「未」と判定します。場所はその会場の同じ芝／ダートでの成績で判定しています。公式評価ではなく、過去成績からの参考ランクです。</p>
 <p class="mode-desc"><b>総合期待値ランク（馬名の横・100点満点）</b>は、人気・オッズ自体ではなく、過去10年のそのレース傾向から出した確率を点数化しています。重みは人気帯20点／前走レース10点／前走着順10点／枠番10点／年齢10点／性別5点／騎手の当日調子10点／距離適正10点／場所適正5点／馬場適正10点です。各確率項目は「1着率×2＋3着内率」を過去10年全体の平均と比べ、出走数が少ない区分は平均側へ寄せる補正をしています。適正が0戦の項目は低評価にせず中立点です。S＝65点以上、A＝52点以上、B＝40点以上、C＝40点未満。公式評価ではなく参考ランクです。過去10年データが未掲載のレースでは「未算出」と表示します。</p>
+<p class="mode-desc"><b>消去法PICKUP</b>は、過去10年の傾向（人気帯・前走レース・前走着順・枠番・年齢・性別）を組み合わせた消去法で1〜3頭に絞るマークです。各項目は、その区分の3着内率（出走数が少ない区分は全体平均側へ寄せる補正済み）が全体平均以上なら○、平均未満だが半分以上なら△（弱い減点）、平均の半分未満かつ過去10年20頭以上出走した区分なら×（強い消去）と判定します。20頭未満の区分は△×の消去理由にしません（平均以上なら○、それ以外は－表示）。前走着順は前走1着／2着／3着／4着以下の区分率で判定し、「前走何着以内が残るか」の境界が項目ごとに表れます。基本条件は「×ゼロ・△1つ以内・総合ランクA以上」で、残りが3頭を超えたら△ゼロ→総合S以上へ段階的に厳しくし、それでも超える場合は総合点上位3頭に絞ります。逆に0頭の場合は△2つまで→総合B以上→×1つまで、と段階的に緩めて最低1頭は残します。適用した段階は各レース上部の要約に表示します。</p>
 <p class="mode-desc"><b>騎手・当日調子ランク</b>は、その競馬場の当日1〜9Rの成績で判定しています（1着=3点・2着=2点・3着=1点の得点率）。S＝絶好調（2勝以上、または3回以上騎乗で得点率0.35以上）、A＝好調（1勝以上、または得点率0.20以上）、B＝まずまず（得点率0.08以上）、C＝苦戦中（それ未満）、－＝その競馬場では当日未騎乗です。</p>
 </div>
 <div id="gradedRaces"></div>
@@ -825,11 +836,78 @@ total += aptitudeScore(ex[4], 10); // 馬場適正
 return {items:items, total:total, rank:totalRankOf(total), years:tr.years || "過去10年"};
 }
 function fmtTrendItem(it){
-var head = '<span><b>' + esc(it.label) + '</b> ' + esc(it.cat) + '：';
+var mark = it.elim ? '<span class="elim elim-' + it.elim.cls + '" title="' + esc(it.elim.title) + '">' + it.elim.mark + '</span>' : '';
+var head = '<span>' + mark + '<b>' + esc(it.label) + '</b> ' + esc(it.cat) + '：';
 if (!it.rec || !it.rec[0]) return head + 'データなし <span class="pts">' + it.score.toFixed(1) + '/' + it.weight + '点</span></span>';
 var winPct = (100*it.rec[1]/it.rec[0]).toFixed(1);
 var topPct = (100*it.rec[2]/it.rec[0]).toFixed(1);
 return head + it.rec[0] + '頭 1着' + winPct + '%・3着内' + topPct + '% <span class="pts">' + it.score.toFixed(1) + '/' + it.weight + '点</span></span>';
+}
+
+// ===== 消去法PICKUP（過去10年傾向の組み合わせで1〜3頭に絞る） =====
+// 各確率項目の消去判定: 補正済み3着内率（擬似20頭分を全体平均で補うベイズ縮小）が
+// 全体平均以上=○ / 平均未満・半分以上=△弱い減点 / 平均の半分未満かつ20頭以上=×強い消去。
+// 20頭未満の区分・データなしは消去理由にしない（－）。
+function elimVerdict(rec, total){
+if (!rec || !rec[0] || !total || !total[0]) return {mark:"－", cls:"none", kind:"none", title:"データなしのため消去判定なし"};
+var avgTop = total[2] / total[0];
+if (!(avgTop > 0)) return {mark:"－", cls:"none", kind:"none", title:"全体平均が出せないため判定なし"};
+var shrunkTop = (rec[2] + 20 * avgTop) / (rec[0] + 20);
+var ratio = shrunkTop / avgTop;
+if (ratio >= 1) return {mark:"○", cls:"ok", kind:"ok", title:"補正済み3着内率が全体平均以上"};
+// 1〜3番人気の区分は過去10年で各10頭しかいない等、出走数が少ない区分は△×（消去理由）にしない
+if (rec[0] < 20) return {mark:"－", cls:"none", kind:"none", title:"過去10年" + rec[0] + "頭と少ないため消去理由にしない"};
+if (ratio >= 0.5) return {mark:"△", cls:"weak", kind:"weak", title:"補正済み3着内率が全体平均未満（弱い減点）"};
+return {mark:"×", cls:"out", kind:"out", title:"補正済み3着内率が全体平均の半分未満（強い消去）"};
+}
+// 1頭分の消去集計。bd.items に elim を付け、{strong, weak} を返す。
+function elimOf(bd, tr){
+var strong = 0, weak = 0;
+bd.items.forEach(function(it){
+it.elim = elimVerdict(it.rec, tr && tr.total);
+if (it.elim.kind === "out") strong++;
+else if (it.elim.kind === "weak") weak++;
+});
+return {strong:strong, weak:weak};
+}
+function pickupSort(a, b){
+if (a.elim.strong !== b.elim.strong) return a.elim.strong - b.elim.strong;
+if (a.elim.weak !== b.elim.weak) return a.elim.weak - b.elim.weak;
+if (b.bd.total !== a.bd.total) return b.bd.total - a.bd.total;
+return a.num - b.num;
+}
+// entries: [{num, name, bd, elim}]（bdがある馬のみ）。1〜3頭のPICKUPを選ぶ。
+// 基本: ×ゼロ・△1つ以内・総合A以上(52点)。多すぎれば厳格化、0頭なら緩和。決定的。
+function selectPickup(entries){
+if (!entries.length) return {picked:[], stage:""};
+var stages = [
+{label:"基本条件（×ゼロ・△1つ以内・総合A以上）", test:function(e){ return e.elim.strong===0 && e.elim.weak<=1 && e.bd.total>=52; }},
+{label:"厳格化1（×ゼロ・△ゼロ・総合A以上）", test:function(e){ return e.elim.strong===0 && e.elim.weak===0 && e.bd.total>=52; }},
+{label:"厳格化2（×ゼロ・△ゼロ・総合S以上）", test:function(e){ return e.elim.strong===0 && e.elim.weak===0 && e.bd.total>=65; }}
+];
+var base = entries.filter(stages[0].test);
+if (base.length >= 1 && base.length <= 3) return {picked:base.slice().sort(pickupSort), stage:stages[0].label};
+if (base.length > 3){
+var prev = base, prevLabel = stages[0].label;
+for (var i = 1; i < stages.length; i++){
+var cur = entries.filter(stages[i].test);
+if (cur.length >= 1 && cur.length <= 3) return {picked:cur.slice().sort(pickupSort), stage:stages[i].label};
+if (cur.length > 3){ prev = cur; prevLabel = stages[i].label; continue; }
+break; // 厳しくしすぎて0頭 → 直前の集合から上位3頭
+}
+return {picked:prev.slice().sort(pickupSort).slice(0,3), stage:prevLabel + "から総合点上位3頭"};
+}
+var relax = [
+{label:"緩和1（×ゼロ・△2つまで・総合A以上）", test:function(e){ return e.elim.strong===0 && e.elim.weak<=2 && e.bd.total>=52; }},
+{label:"緩和2（×ゼロ・△2つまで・総合B以上）", test:function(e){ return e.elim.strong===0 && e.elim.weak<=2 && e.bd.total>=40; }},
+{label:"緩和3（×1つまで・△3つまで・総合B以上）", test:function(e){ return e.elim.strong<=1 && e.elim.weak<=3 && e.bd.total>=40; }},
+{label:"緩和4（×1つまで）", test:function(e){ return e.elim.strong<=1; }}
+];
+for (var j = 0; j < relax.length; j++){
+var got = entries.filter(relax[j].test);
+if (got.length >= 1) return {picked:got.slice().sort(pickupSort).slice(0,3), stage:relax[j].label + (got.length>3 ? "から上位3頭" : "")};
+}
+return {picked:entries.slice().sort(pickupSort).slice(0,1), stage:"全馬に強い消去があるため、消去が最も少なく総合点最上位の1頭"};
 }
 function totalRankBadge(bd){
 if (!bd) return '<span class="total-rank" title="過去10年データ未掲載のため未算出"><i class="rNone">未</i>総合 未算出</span>';
@@ -846,15 +924,32 @@ html += '<h2>' + esc(r.venue) + ' ' + esc(r.name) + '</h2>';
 html += '<div class="sub">' + esc(r.time) + '・' + esc(r.course) + '・' + r.heads + '頭・馬場 ' + esc(g.condLabel) + '</div>';
 html += '<a href="' + r.url + '" target="_blank" rel="noopener">' + esc(r.linkLabel || "JRA公式出馬表を見る") + '</a>';
 html += '</div><div class="count">選択中<br><b id="gcount-' + gi + '">0</b>/2頭</div></div>';
+var bds = r.horses.map(function(h, hi){ return gradedBreakdown(g, h, hi, g.extra[hi]); });
+var entries = [];
+r.horses.forEach(function(h, hi){
+if (!bds[hi]) return;
+entries.push({num:h[0], name:h[1], bd:bds[hi], elim:elimOf(bds[hi], g.trend)});
+});
+var pickup = selectPickup(entries);
+var pickupNums = {};
+pickup.picked.forEach(function(e){ pickupNums[e.num] = true; });
+var elimByNum = {};
+entries.forEach(function(e){ elimByNum[e.num] = e.elim; });
+if (pickup.picked.length){
+html += '<p class="pickup-summary"><b>消去法で残った馬（PICKUP・' + pickup.picked.length + '頭）:</b> ' +
+pickup.picked.map(function(e){ return e.num + '番 ' + esc(e.name) + '（総合' + e.bd.rank + '・' + e.bd.total.toFixed(1) + '点）'; }).join('、') +
+'<small>判定段階: ' + esc(pickup.stage) + '。各馬の○△×は下の「過去10年の傾向と確率」に表示しています。</small></p>';
+}
 r.horses.forEach(function(h, hi){
 var num = h[0], name = h[1], jockey = h[2], odds = h[3], pop = h[4];
 var ex = g.extra[hi], jd = ex[0];
 var f = frameOf(num, r.heads);
-var bd = gradedBreakdown(g, h, hi, ex);
+var bd = bds[hi];
 var prof = g.profiles && g.profiles[hi];
-html += '<div class="g-horse" id="ghorse-' + gi + '-' + num + '">';
+html += '<div class="g-horse' + (pickupNums[num] ? ' is-pickup' : '') + '" id="ghorse-' + gi + '-' + num + '">';
 html += '<div class="g-top"><span class="num f' + f + '">' + num + '</span>';
-html += '<span class="h-info"><span class="h-name">' + esc(name) + '</span>' + totalRankBadge(bd) + '<br>';
+html += '<span class="h-info"><span class="h-name">' + esc(name) + '</span>' + totalRankBadge(bd) +
+(pickupNums[num] ? '<span class="pickup-badge" title="消去法で残った馬">★ PICKUP</span>' : '') + '<br>';
 html += '<span class="h-sub"><span class="pop' + (pop <= 3 ? ' top' : '') + '">' + pop + '番人気</span>';
 html += '・単勝' + odds.toFixed(1) + '倍・' + esc(jockey);
 if (prof) html += '・' + esc(prof.sex) + prof.age + '歳' + (prof.prevRace ? '・前走' + esc(prof.prevRace) + (prof.prevFinish ? prof.prevFinish + '着' : '') : '');
@@ -872,7 +967,10 @@ html += '<div class="ranks">' + rankChip("距離適正 " + g.distLabel, ex[3]) +
 rankChip("場所適正 " + g.venueMain, ex[1]) +
 rankChip("馬場適正 " + g.condLabel, ex[4]) + '</div>';
 if (bd){
-html += '<div class="trend"><h3>過去10年（' + esc(bd.years) + '）の傾向と確率</h3><div class="trend-grid">';
+var el = elimByNum[num];
+html += '<div class="trend"><h3>過去10年（' + esc(bd.years) + '）の傾向と確率' +
+(el ? '　消去判定: <span class="elim elim-out">×</span>' + el.strong + '・<span class="elim elim-weak">△</span>' + el.weak : '') +
+'</h3><div class="trend-grid">';
 bd.items.forEach(function(it){ html += fmtTrendItem(it);});
 html += '</div></div>';
 }
