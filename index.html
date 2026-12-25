@@ -222,6 +222,11 @@ html[data-theme="dark"] .pickup-summary{background:#332a10}
 html[data-theme="dark"] .pickup-summary b{color:#e8c766}
 .pickup-summary small{display:block;color:var(--sub);font-size:.78rem}
 .elim{font-weight:900;margin-right:2px}
+.preview-note{margin:0;padding:8px 14px;border-bottom:1px dashed var(--line);background:var(--bg);color:var(--sub);font-size:.85rem;line-height:1.5}
+.preview-note b{color:var(--ink)}
+.total-rank.is-provisional{border-style:dashed}
+.pickup-badge.is-provisional{background:transparent;color:#8a6508;border:1.5px dashed #b8860b;box-shadow:none}
+html[data-theme="dark"] .pickup-badge.is-provisional{color:#e8c766}
 .elim-ok{color:#1d7a3a}.elim-weak{color:#b8860b}.elim-out{color:#c0392b}.elim-none{color:var(--sub)}
 @media (max-width:560px){.trend-grid{grid-template-columns:1fr}}
 @media (max-width:480px){.g-data,.ranks,.pick-row,.jockey-rank,.trend{margin-left:0}}
@@ -288,6 +293,7 @@ html[data-theme="dark"] .pickup-summary b{color:#e8c766}
 <p class="mode-desc">適正ランク（距離／場所／馬場）は成績から自動判定しています。1着=3点・2着=2点・3着=1点の平均が、S＝0.60以上（2戦以上）、A＝0.35以上、B＝0.15以上、C＝それ未満です。サンプルが0戦（未経験）の場合は低評価にはせず「未」と判定します。場所はその会場の同じ芝／ダートでの成績で判定しています。公式評価ではなく、過去成績からの参考ランクです。</p>
 <p class="mode-desc"><b>総合期待値ランク（馬名の横・100点満点）</b>は、人気・オッズ自体ではなく、過去10年のそのレース傾向から出した確率を点数化しています。重みは人気帯20点／前走レース10点／前走着順10点／枠番10点／年齢10点／性別5点／騎手の当日調子10点／距離適正10点／場所適正5点／馬場適正10点です。各確率項目は「1着率×2＋3着内率」を過去10年全体の平均と比べ、出走数が少ない区分は平均側へ寄せる補正をしています。適正が0戦の項目は低評価にせず中立点です。S＝65点以上、A＝52点以上、B＝40点以上、C＝40点未満。公式評価ではなく参考ランクです。過去10年データが未掲載のレースでは「未算出」と表示します。</p>
 <p class="mode-desc"><b>消去法PICKUP</b>は、過去10年の傾向（人気帯・前走レース・前走着順・枠番・年齢・性別）を組み合わせた消去法で1〜3頭に絞るマークです。各項目は、その区分の3着内率（出走数が少ない区分は全体平均側へ寄せる補正済み）が全体平均以上なら○、平均未満だが半分以上なら△（弱い減点）、平均の半分未満かつ過去10年20頭以上出走した区分なら×（強い消去）と判定します。20頭未満の区分は△×の消去理由にしません（平均以上なら○、それ以外は－表示）。前走着順は前走1着／2着／3着／4着以下の区分率で判定し、「前走何着以内が残るか」の境界が項目ごとに表れます。基本条件は「×ゼロ・△1つ以内・総合ランクA以上」で、残りが3頭を超えたら△ゼロ→総合S以上へ段階的に厳しくし、それでも超える場合は総合点上位3頭に絞ります。逆に0頭の場合は△2つまで→総合B以上→×1つまで、と段階的に緩めて最低1頭は残します。適用した段階は各レース上部の要約に表示します。</p>
+<p class="mode-desc"><b>オッズ未確定プレビュー（金曜17:00頃更新）</b>では、出走馬・枠順・過去10年傾向・適正などを先に掲載し、人気・単勝オッズは「オッズ未確定」と表示します。この間、人気帯の確率項目は中立点（配点の半分）で消去判定にも使わず、総合ランクとPICKUPは「暫定」表示になります。オッズは発走30分前と15分前に確認して更新し、人気・オッズが入ると暫定表示が消えて通常計算になります。騎手の当日調子も当日レース前は未騎乗＝中立です。</p>
 <p class="mode-desc"><b>騎手・当日調子ランク</b>は、その競馬場の当日1〜9Rの成績で判定しています（1着=3点・2着=2点・3着=1点の得点率）。S＝絶好調（2勝以上、または3回以上騎乗で得点率0.35以上）、A＝好調（1勝以上、または得点率0.20以上）、B＝まずまず（得点率0.08以上）、C＝苦戦中（それ未満）、－＝その競馬場では当日未騎乗です。</p>
 </div>
 <div id="gradedRaces"></div>
@@ -675,6 +681,17 @@ navigator.clipboard.writeText(text).then(done, fallback);
 // 前走レースが trend.prevRace に無い馬は prevGrade の集計で代用する（表示に「格集計」と明記）。
 // trend または profiles が無いレースは総合ランク「未算出」で表示し、ページは壊れない。
 // 集計は性別を牡・牝・センに分けること（「牡・セ」合算の既存表をそのまま使わない）。
+// 【オッズ未確定プレビュー更新（金曜17:00頃）】枠順確定後、オッズ以外を先に埋める:
+//   horses の単勝オッズ・人気は null にする（例 [1,"馬名","騎手",null,null]）。
+//   extra の騎手当日は [0,0,0,0]（未騎乗＝中立）、会場・距離・馬場適正と profiles/trend は通常どおり埋める。
+//   condLabel は発表済みの馬場状態、未発表なら「馬場状態未発表」等にし、馬場適正 extra は取得できた範囲で埋める。
+//   任意で GRADED要素に previewNote:"12/25(金)17:00時点・オッズは発走30分前と15分前に更新予定" のような
+//   データ取得時刻・更新予定の文言を入れると、レース上部にプレビュー注記として表示される。
+//   この間、人気帯項目は中立点（20点の半分=10点）・消去判定は「－」（消去理由にしない）となり、
+//   総合ランクバッジとPICKUP・要約には「暫定」が付く。
+// 【発走30分前・15分前更新】horses の単勝オッズ・人気を実数で埋め直す（暫定表示は自動で消え通常計算になる）。
+//   あわせて extra の騎手当日成績、condLabel と馬場適正 extra、previewNote（取得時刻・次回更新予定。最終更新後は削除可）、
+//   ページ上部のデータ取得時刻の文言を更新する。
 // 朝日杯FS (2026-12-20日): 会場同種別=阪神芝 / 他=阪神ダート / 距離=芝1600 / 馬場=芝稍重 / 騎手=阪神1〜9R
 var GRADED = [
 { badge:"GI", condLabel:"芝・稍重", distLabel:"芝1600m", venueMain:"阪神芝", venueOther:"阪神ダート", jockeyLabel:"1〜9R",
@@ -801,7 +818,8 @@ function gradedBreakdown(g, h, hi, ex){
 var prof = g.profiles && g.profiles[hi];
 var tr = g.trend;
 if (!prof || !tr || !tr.total) return null;
-var num = h[0], pop = h[4];
+var num = h[0], pop = h[4], odds = h[3];
+var provisional = (pop == null || odds == null); // オッズ未確定プレビュー
 var r = (g.race || RACES[g.raceIndex]);
 var frame = frameOf(num, r.heads);
 var prevRec = null, prevLabel = "前走なし", prevFallback = false;
@@ -816,7 +834,7 @@ prevLabel = prof.prevRace;
 }
 var fb = finishBand(prof.prevFinish);
 var items = [
-{key:"pop", label:"人気帯", cat:popBandLabel(popBand(pop)), rec:tr.pop && tr.pop[popBand(pop)], weight:TREND_WEIGHTS.pop},
+{key:"pop", label:"人気帯", cat:pop==null?"オッズ未確定":popBandLabel(popBand(pop)), rec:pop==null?null:(tr.pop && tr.pop[popBand(pop)]), weight:TREND_WEIGHTS.pop, provisional:provisional},
 {key:"prevRace", label:"前走レース", cat:prevLabel + (prevFallback?"（格集計）":""), rec:prevRec, weight:TREND_WEIGHTS.prevRace},
 {key:"prevFinish", label:"前走着順", cat:fb==null?"前走なし":(fb==="4+"?"前走4着以下":"前走"+fb+"着"), rec:fb==null?null:(tr.prevFinish && tr.prevFinish[fb]), weight:TREND_WEIGHTS.prevFinish},
 {key:"frame", label:"枠番", cat:frame+"枠", rec:tr.frame && tr.frame[String(frame)], weight:TREND_WEIGHTS.frame},
@@ -833,12 +851,12 @@ total += jockeyScore(ex[0], 10);
 total += aptitudeScore(ex[3], 10); // 距離適正
 total += aptitudeScore(ex[1], 5);  // 場所適正
 total += aptitudeScore(ex[4], 10); // 馬場適正
-return {items:items, total:total, rank:totalRankOf(total), years:tr.years || "過去10年"};
+return {items:items, total:total, rank:totalRankOf(total), years:tr.years || "過去10年", provisional:provisional};
 }
 function fmtTrendItem(it){
 var mark = it.elim ? '<span class="elim elim-' + it.elim.cls + '" title="' + esc(it.elim.title) + '">' + it.elim.mark + '</span>' : '';
 var head = '<span>' + mark + '<b>' + esc(it.label) + '</b> ' + esc(it.cat) + '：';
-if (!it.rec || !it.rec[0]) return head + 'データなし <span class="pts">' + it.score.toFixed(1) + '/' + it.weight + '点</span></span>';
+if (!it.rec || !it.rec[0]) return head + (it.provisional ? 'オッズ未確定のため中立' : 'データなし') + ' <span class="pts">' + it.score.toFixed(1) + '/' + it.weight + '点</span></span>';
 var winPct = (100*it.rec[1]/it.rec[0]).toFixed(1);
 var topPct = (100*it.rec[2]/it.rec[0]).toFixed(1);
 return head + it.rec[0] + '頭 1着' + winPct + '%・3着内' + topPct + '% <span class="pts">' + it.score.toFixed(1) + '/' + it.weight + '点</span></span>';
@@ -911,7 +929,7 @@ return {picked:entries.slice().sort(pickupSort).slice(0,1), stage:"全馬に強�
 }
 function totalRankBadge(bd){
 if (!bd) return '<span class="total-rank" title="過去10年データ未掲載のため未算出"><i class="rNone">未</i>総合 未算出</span>';
-return '<span class="total-rank" title="総合期待値ランク（参考）"><i class="r' + bd.rank + '">' + bd.rank + '</i>総合 ' + bd.rank + '・' + bd.total.toFixed(1) + '点</span>';
+return '<span class="total-rank' + (bd.provisional ? ' is-provisional' : '') + '" title="総合期待値ランク（参考）' + (bd.provisional ? '。オッズ未確定のため暫定（人気帯は中立点）' : '') + '"><i class="r' + bd.rank + '">' + bd.rank + '</i>総合 ' + bd.rank + '・' + bd.total.toFixed(1) + '点' + (bd.provisional ? '（暫定）' : '') + '</span>';
 }
 
 function renderGraded(){
@@ -931,14 +949,21 @@ if (!bds[hi]) return;
 entries.push({num:h[0], name:h[1], bd:bds[hi], elim:elimOf(bds[hi], g.trend)});
 });
 var pickup = selectPickup(entries);
+var raceProvisional = r.horses.some(function(h){ return h[3] == null || h[4] == null; });
+if (raceProvisional){
+html += '<p class="preview-note"><b>オッズ未確定プレビュー</b>：人気・単勝オッズは未確定のため、人気帯は中立点・消去判定なしで、総合ランクとPICKUPは暫定です。' +
+(g.previewNote ? esc(g.previewNote) : 'オッズは発走30分前と15分前に確認して更新予定です。') + '</p>';
+} else if (g.previewNote){
+html += '<p class="preview-note">' + esc(g.previewNote) + '</p>';
+}
 var pickupNums = {};
 pickup.picked.forEach(function(e){ pickupNums[e.num] = true; });
 var elimByNum = {};
 entries.forEach(function(e){ elimByNum[e.num] = e.elim; });
 if (pickup.picked.length){
-html += '<p class="pickup-summary"><b>消去法で残った馬（PICKUP・' + pickup.picked.length + '頭）:</b> ' +
-pickup.picked.map(function(e){ return e.num + '番 ' + esc(e.name) + '（総合' + e.bd.rank + '・' + e.bd.total.toFixed(1) + '点）'; }).join('、') +
-'<small>判定段階: ' + esc(pickup.stage) + '。各馬の○△×は下の「過去10年の傾向と確率」に表示しています。</small></p>';
+html += '<p class="pickup-summary"><b>消去法で残った馬（' + (raceProvisional ? '暫定PICKUP' : 'PICKUP') + '・' + pickup.picked.length + '頭）:</b> ' +
+pickup.picked.map(function(e){ return e.num + '番 ' + esc(e.name) + '（総合' + e.bd.rank + '・' + e.bd.total.toFixed(1) + '点' + (e.bd.provisional ? '・暫定' : '') + '）'; }).join('、') +
+'<small>判定段階: ' + esc(pickup.stage) + '。各馬の○△×は下の「過去10年の傾向と確率」に表示しています。' + (raceProvisional ? 'オッズ確定後に人気帯を反映して再判定します。' : '') + '</small></p>';
 }
 r.horses.forEach(function(h, hi){
 var num = h[0], name = h[1], jockey = h[2], odds = h[3], pop = h[4];
@@ -949,9 +974,13 @@ var prof = g.profiles && g.profiles[hi];
 html += '<div class="g-horse' + (pickupNums[num] ? ' is-pickup' : '') + '" id="ghorse-' + gi + '-' + num + '">';
 html += '<div class="g-top"><span class="num f' + f + '">' + num + '</span>';
 html += '<span class="h-info"><span class="h-name">' + esc(name) + '</span>' + totalRankBadge(bd) +
-(pickupNums[num] ? '<span class="pickup-badge" title="消去法で残った馬">★ PICKUP</span>' : '') + '<br>';
-html += '<span class="h-sub"><span class="pop' + (pop <= 3 ? ' top' : '') + '">' + pop + '番人気</span>';
-html += '・単勝' + odds.toFixed(1) + '倍・' + esc(jockey);
+(pickupNums[num] ? '<span class="pickup-badge' + (raceProvisional ? ' is-provisional' : '') + '" title="消去法で残った馬' + (raceProvisional ? '（オッズ未確定のため暫定）' : '') + '">★ PICKUP' + (raceProvisional ? '（暫定）' : '') + '</span>' : '') + '<br>';
+if (pop == null && odds == null){
+html += '<span class="h-sub"><span class="pop">オッズ未確定</span>・' + esc(jockey);
+} else {
+html += '<span class="h-sub">' + (pop == null ? '<span class="pop">人気未確定</span>' : '<span class="pop' + (pop <= 3 ? ' top' : '') + '">' + pop + '番人気</span>');
+html += '・' + (odds == null ? '単勝オッズ未確定' : '単勝' + odds.toFixed(1) + '倍') + '・' + esc(jockey);
+}
 if (prof) html += '・' + esc(prof.sex) + prof.age + '歳' + (prof.prevRace ? '・前走' + esc(prof.prevRace) + (prof.prevFinish ? prof.prevFinish + '着' : '') : '');
 html += '</span></span></div>';
 var jr = jockeyRank(jd);
@@ -959,7 +988,7 @@ html += '<div class="jockey-rank"><span class="j-badge ' + jr.cls + '" aria-hidd
 html += '<span class="j-main"><b>' + esc(jockey) + '・当日調子 ' + jr.rank + '（' + jr.label + '）</b>';
 html += '<small>' + esc(r.venue.slice(0,2)) + (g.jockeyLabel || '1〜10R') + ': ' +
 (jd[0] ? jd[0] + '回騎乗　1着' + jd[1] + '・2着' + jd[2] + '・3着' + jd[3]
-: 'この競馬場では騎乗なし') + '</small></span></div>';
+: (raceProvisional ? '当日レース未実施のため中立（騎手当日調子は当日更新）' : 'この競馬場では騎乗なし')) + '</small></span></div>';
 html += '<div class="g-data">';
 html += '<span>会場成績: <b>' + esc(g.venueMain) + ' ' + fmtRec(ex[1]) + '</b> ／ ' + esc(g.venueOther) + ' ' + fmtRec(ex[2]) + '</span>';
 html += '</div>';
